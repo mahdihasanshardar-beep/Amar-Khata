@@ -2443,7 +2443,25 @@
       .then((reg) => console.log('Service Worker registered', reg))
       .catch((err) => console.log('Service Worker registration failed', err));
   });
+}// বায়োমেট্রিক লগইন সেটআপ
+async function setupBiometricLogin() {
+  if (!window.PublicKeyCredential) {
+    console.log('Web Authentication API is not supported in this browser.');
+    return;
+  }
+  
+  const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+  if (!available) {
+    console.log('Platform authenticator (fingerprint/face) not available.');
+    return;
+  }
+
+  console.log('Biometric login is supported on this device.');
 }
+
+// অ্যাপ লোড হলে চেক করুন
+setupBiometricLogin();
+
 
 </script>
 </body>
