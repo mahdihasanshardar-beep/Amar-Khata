@@ -2462,6 +2462,61 @@ async function setupBiometricLogin() {
 // অ্যাপ লোড হলে চেক করুন
 setupBiometricLogin();
 
+// বায়োমেট্রিক রেজিস্ট্রেশন ফাংশন
+async function registerBiometric() {
+  try {
+    const challenge = new Uint8Array(32);
+    window.crypto.getRandomValues(challenge);
+    const userId = new Uint8Array(16);
+    window.crypto.getRandomValues(userId);
+
+    const publicKeyCredentialCreationOptions = {
+      challenge: challenge,
+      rp: { name: "Amar Khata", id: window.location.hostname },
+      user: {
+        id: userId,
+        name: "user@amarkhata.com",
+        displayName: "User"
+      },
+      pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+      authenticatorSelection: { userVerification: "required" },
+      timeout: 60000
+    };
+
+    const credential = await navigator.credentials.create({
+      publicKey: publicKeyCredentialCreationOptions
+    });
+    console.log("Biometric registered successfully", credential);
+    alert("ফিঙ্গারপ্রিন্ট সফলভাবে যুক্ত হয়েছে!");
+  } catch (err) {
+    console.error("Registration failed", err);
+  }
+}
+
+// বায়োমেট্রিক লগইন ফাংশন
+async function loginBiometric() {
+  try {
+    const challenge = new Uint8Array(32);
+    window.crypto.getRandomValues(challenge);
+
+    const publicKeyCredentialRequestOptions = {
+      challenge: challenge,
+      allowCredentials: [], // এখানে রেজিস্টার করা ক্রেডেন্সিয়াল আইডি থাকতে হবে
+      userVerification: "required",
+      timeout: 60000
+    };
+
+    const assertion = await navigator.credentials.get({
+      publicKey: publicKeyCredentialRequestOptions
+    });
+    console.log("Biometric login successful", assertion);
+    alert("লগইন সফল হয়েছে!");
+    // মূল অ্যাপে প্রবেশের কোড এখানে হবে
+  } catch (err) {
+    console.error("Login failed", err);
+    alert("ফিঙ্গারপ্রিন্ট মেলেনি, আবার চেষ্টা করুন।");
+  }
+}
 
 </script>
 </body>
