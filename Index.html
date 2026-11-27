@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bazar, ISP, Family & Prayer Manager Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-rgb: 15, 118, 110;
+            --primary-light: rgba(204, 251, 241, 0.72);
+            --secondary: #1d4ed8;
+            --secondary-light: rgba(219, 234, 254, 0.72);
+            --family: #7e22ce;
+            --family-light: rgba(243, 232, 255, 0.72);
+            --personal: #d97706;
+            --personal-light: rgba(254, 243, 199, 0.72);
+            --prayer: #047857;
+            --prayer-light: rgba(209, 250, 229, 0.75);
+            --danger: #dc2626;
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fef3c7 100%);
+            --card: rgba(255, 255, 255, 0.72);
+            --glass-inner: rgba(255, 255, 255, 0.62);
+            --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 8px 32px rgba(15, 23, 42, 0.08);
+            --text: #0f172a;
+            --gray: #475569;
+            --border: rgba(255, 255, 255, 0.65);
+            --input-bg: rgba(255, 255, 255, 0.85);
+            --drawer-bg: rgba(255, 255, 255, 0.88);
+            --modal-bg: rgba(255, 255, 255, 0.94);
+        }
+
+        body.dark-mode {
+            --primary: #14b8a6;
+            --primary-rgb: 20, 184, 166;
+            --primary-light: rgba(19, 78, 74, 0.55);
+            --secondary: #60a5fa;
+            --secondary-light: rgba(30, 58, 138, 0.55);
+            --family: #c084fc;
+            --family-light: rgba(88, 28, 135, 0.55);
+            --personal: #fbbf24;
+            --personal-light: rgba(120, 53, 15, 0.55);
+            --prayer: #34d399;
+            --prayer-light: rgba(6, 78, 59, 0.6);
+            --danger: #f87171;
+            --bg-gradient: linear-gradient(135deg, #020617 0%, #0f172a 55%, #064e3b 100%);
+            --card: rgba(30, 41, 59, 0.68);
+            --glass-inner: rgba(15, 23, 42, 0.6);
+            --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.45);
+            --text: #f8fafc;
+            --gray: #94a3b8;
+            --border: rgba(255, 255, 255, 0.14);
+            --input-bg: rgba(15, 23, 42, 0.8);
+            --drawer-bg: rgba(15, 23, 42, 0.92);
+            --modal-bg: rgba(30, 41, 59, 0.95);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-gradient); background-attachment: fixed; color: var(--text); min-height: 100vh; padding-bottom: 40px; transition: background 0.3s, color 0.3s; }
+        .container { max-width: 520px; margin: 0 auto; padding: 12px; }
+        .hidden { display: none !important; }
+
+        /* Glassmorphism Cards & Containers */
+        .card, .balance-card, .auth-box, .modal-box, .bulk-box, .side-drawer {
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            box-shadow: var(--glass-highlight);
+            border: 1px solid var(--border);
+        }
+
+        /* Auth & Login Screen */
+        .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .auth-box { background: var(--card); border-radius: 24px; padding: 26px 20px; width: 100%; max-width: 410px; }
+        .profile-preview { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 3.5px solid var(--primary); margin: 0 auto 10px; display: block; background: var(--input-bg); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+
+        /* Top Header with Zoomable Custom Background & Dual Live Clock */
+        .header {
+            position: relative;
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.88), rgba(29, 78, 216, 0.88));
+            color: #fff;
+            padding: 14px 16px;
+            border-radius: 0 0 24px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            gap: 8px;
+            overflow: hidden;
+        }
+        .header-bg-layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+            transition: transform 0.2s ease;
+        }
+        .header.has-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.42) 100%);
+            z-index: 1;
+        }
+        .header > *:not(.header-bg-layer) { position: relative; z-index: 2; }
+        .header-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+        .header-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2.5px solid rgba(255,255,255,0.9); flex-shrink: 0; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+        .header-title { min-width: 0; }
+        .header-title h1 { font-size: 15.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+        .header-title p { font-size: 11px; opacity: 0.94; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+        .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+        /* Dual Live Clock Box */
+        .live-clock-box {
+            background: rgba(0, 0, 0, 0.36);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 12px;
+            padding: 4px 8px;
+            text-align: right;
+            line-height: 1.22;
+        }
+        .live-clock-time { font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px; color: #ffffff; }
+        .live-clock-bd { font-size: 10px; font-weight: 700; color: #a7f3d0; }
+        .live-clock-date { font-size: 8.5px; opacity: 0.85; color: #e2e8f0; }
+
+        .menu-dots-btn {
+            background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.35); color: #fff;
+            width: 36px; height: 36px; border-radius: 50%; font-size: 21px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+        }
+
+        /* Side Drawer */
+        .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(5px); z-index: 998; }
+        .side-drawer {
+            position: fixed; top: 0; right: 0; width: 325px; max-width: 88vw; height: 100vh;
+            background: var(--drawer-bg); z-index: 999; padding: 18px 15px; overflow-y: auto;
+            display: flex; flex-direction: column; border-left: 1px solid var(--border);
+        }
+        .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+        .drawer-prof-box { display: flex; align-items: center; gap: 11px; background: var(--glass-inner); border: 1px solid var(--border); padding: 11px; border-radius: 16px; margin-bottom: 14px; cursor: pointer; }
+        .drawer-prof-box img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+        
+        .drawer-stat-card {
+            background: var(--glass-inner); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px;
+            margin-bottom: 9px; cursor: pointer; transition: transform 0.15s;
+        }
+        .drawer-stat-card:active { transform: scale(0.98); }
+        .drawer-stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: bold; }
+        .drawer-stat-sub { font-size: 11px; opacity: 0.8; margin-top: 4px; }
+        .drawer-btn {
+            width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--glass-inner);
+            color: var(--text); font-size: 13px; font-weight: 600; text-align: left; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 9px;
+        }
+
+        /* Dashboard Balance Cards */
+        .balance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+        .balance-card { background: var(--card); border-radius: 20px; padding: 13px 12px; cursor: pointer; transition: transform 0.18s; }
+        .balance-card:active { transform: scale(0.97); }
+        .balance-card.bazar-theme { background: linear-gradient(145deg, var(--card), var(--primary-light)); }
+        .balance-card.isp-theme { background: linear-gradient(145deg, var(--card), var(--secondary-light)); }
+
+        .balance-title { font-size: 11.5px; font-weight: bold; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; opacity: 0.9; }
+        .balance-amount { font-size: 19px; font-weight: 900; color: var(--primary); letter-spacing: -0.3px; }
+        .isp-theme .balance-amount { color: var(--secondary); }
+        .sub-stat { font-size: 10.5px; opacity: 0.85; margin-top: 5px; line-height: 1.4; }
+        
+        .progress-container { width: 100%; height: 6px; background: rgba(148, 163, 184, 0.25); border-radius: 10px; margin-top: 8px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--primary); border-radius: 10px; transition: width 0.4s; }
+        .isp-theme .progress-bar { background: var(--secondary); }
+        .personal-bar { background: var(--personal); }
+
+        /* Navigation Tabs (6 Tabs) */
+        .tabs { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--card); backdrop-filter: blur(16px); border-radius: 16px; padding: 4px; margin: 14px 0; border: 1px solid var(--border); gap: 3px; }
+        .tab-btn { padding: 8px 2px; border: none; background: transparent; border-radius: 12px; font-size: 10px; font-weight: bold; color: var(--gray); cursor: pointer; transition: all 0.2s; line-height: 1.25; }
+        .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(15,118,110,0.35); }
+        .tab-btn.active-family { background: var(--family); color: #fff; box-shadow: 0 3px 10px rgba(126,34,206,0.35); }
+        .tab-btn.active-personal { background: var(--personal); color: #fff; box-shadow: 0 3px 10px rgba(217,119,6,0.35); }
+        .tab-btn.active-prayer { background: var(--prayer); color: #fff; box-shadow: 0 3px 10px rgba(4,120,87,0.35); }
+
+        /* Forms & Cards */
+        .card { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+        .card-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; font-size: 11.5px; opacity: 0.85; margin-bottom: 4px; font-weight: 600; }
+        input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 13.5px; outline: none; background: var(--input-bg); color: var(--text); transition: border 0.2s; }
+        input:focus, select:focus { border-color: var(--primary); }
+        
+        .quick-tags { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+        .quick-tags::-webkit-scrollbar { display: none; }
+        .tag { background: var(--primary-light); color: var(--primary); border: 1px solid var(--border); padding: 5px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+
+        .submit-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--primary), #0d9488); color: #fff; border: none; border-radius: 13px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 4px; box-shadow: 0 4px 15px rgba(15,118,110,0.3); }
+        .btn-blue { background: linear-gradient(135deg, var(--secondary), #2563eb); box-shadow: 0 4px 15px rgba(29,78,216,0.3); }
+        .btn-purple { background: linear-gradient(135deg, var(--family), #9333ea); box-shadow: 0 4px 15px rgba(126,34,206,0.3); }
+        .btn-amber { background: linear-gradient(135deg, var(--personal), #f59e0b); box-shadow: 0 4px 15px rgba(217,119,6,0.3); }
+        .btn-prayer { background: linear-gradient(135deg, var(--prayer), #10b981); box-shadow: 0 4px 15px rgba(4,120,87,0.3); }
+        .excel-btn { background: #15803d; color: #fff; border: none; padding: 6px 11px; border-radius: 9px; font-size: 11px; font-weight: bold; cursor: pointer; }
+        .pdf-btn { background: #b91c1c; color: #fff; border: none; padding: 6px 11px; border-radius: 9px; font-size: 11px; font-weight: bold; cursor: pointer; }
+
+        /* ISP Customer Counter & Bulk Box */
+        .bulk-box { background: linear-gradient(135deg, var(--secondary-light), var(--card)); border-radius: 18px; padding: 13px; margin-bottom: 14px; }
+        .cust-counter-circle {
+            width: 72px; height: 72px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), #3b82f6);
+            color: #ffffff;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 3px solid #fde047;
+            box-shadow: 0 6px 20px rgba(29, 78, 216, 0.45);
+            cursor: pointer; flex-shrink: 0;
+            transition: transform 0.2s;
+            text-align: center; padding: 4px;
+        }
+        .cust-counter-circle:active { transform: scale(0.93); }
+        .cust-counter-num { font-size: 20px; font-weight: 900; line-height: 1; }
+        .cust-counter-lbl { font-size: 9px; font-weight: bold; margin-top: 2px; opacity: 0.95; }
+
+        /* Lists & Cards */
+        .list-item, .cust-card, .prayer-row, .islamic-item {
+            background: var(--glass-inner);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .list-item { display: flex; justify-content: space-between; align-items: center; }
+        .cust-card { cursor: pointer; transition: transform 0.15s; }
+        .cust-card:active { transform: scale(0.99); }
+        .item-info h4 { font-size: 14px; margin-bottom: 3px; }
+        .item-info span { font-size: 11.5px; opacity: 0.78; }
+        .item-right { display: flex; align-items: center; gap: 9px; }
+        .item-price { font-weight: 800; font-size: 14.5px; color: var(--primary); }
+        .del-btn { background: rgba(254, 226, 226, 0.85); color: var(--danger); border: none; width: 28px; height: 28px; border-radius: 9px; font-weight: bold; cursor: pointer; }
+
+        /* ISP Badges & Buttons */
+        .badge-due { background: rgba(254, 226, 226, 0.9); color: var(--danger); padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .badge-paid { background: rgba(209, 250, 229, 0.9); color: #047857; padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .badge-carry { background: rgba(254, 243, 199, 0.9); color: #b45309; padding: 3px 7px; border-radius: 8px; font-size: 10px; font-weight: bold; display: inline-block; margin-top: 4px; }
+        .cat-tag { background: var(--family-light); color: var(--family); padding: 3px 8px; border-radius: 8px; font-size: 10.5px; font-weight: bold; }
+        .pers-tag { background: var(--personal-light); color: var(--personal); padding: 3px 8px; border-radius: 8px; font-size: 10.5px; font-weight: bold; }
+        .history-list { font-size: 11px; opacity: 0.85; background: rgba(148, 163, 184, 0.14); padding: 7px 9px; border-radius: 9px; margin-top: 8px; }
+        .reset-due-btn {
+            background: rgba(254, 243, 199, 0.92); color: #b45309; border: 1px solid #f59e0b;
+            padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer;
+        }
+        .pay-now-btn {
+            background: linear-gradient(135deg, var(--primary), #0d9488); color: #fff; border: none;
+            padding: 5px 11px; border-radius: 8px; font-size: 11.5px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 2px 8px rgba(15,118,110,0.3);
+        }
+
+        /* Prayer Times & Islamic Section */
+        .prayer-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
+        .prayer-row.next-waqt { border: 2px solid var(--prayer); background: var(--prayer-light); }
+        .prayer-name { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .prayer-time-input { width: 120px; padding: 6px 8px; font-size: 13px; font-weight: bold; text-align: center; }
+
+        .islamic-subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+        .islamic-subbtn {
+            padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--glass-inner); color: var(--text); font-size: 11.5px; font-weight: bold; cursor: pointer;
+        }
+        .islamic-subbtn.active { background: var(--prayer); color: #fff; border-color: var(--prayer); }
+
+        .para-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .para-card {
+            background: var(--glass-inner); border: 1px solid var(--border); border-radius: 12px;
+            padding: 10px 6px; text-align: center; text-decoration: none; color: var(--text);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: transform 0.15s;
+        }
+        .para-card:active { transform: scale(0.96); }
+        .para-num { font-size: 12px; font-weight: 800; color: var(--prayer); }
+        .para-name { font-size: 10.5px; opacity: 0.85; margin-top: 2px; }
+        .arabic-text { font-size: 17px; font-weight: bold; text-align: right; line-height: 1.7; color: var(--prayer); margin: 6px 0; direction: rtl; }
+        .pronunciation-text { font-size: 12px; font-style: italic; opacity: 0.9; margin-bottom: 4px; }
+        .meaning-text { font-size: 12.5px; line-height: 1.45; }
+
+        /* Chart Container */
+        .chart-container { position: relative; height: 215px; width: 100%; margin-top: 8px; }
+
+        /* Dark Mode Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 48px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: #94a3b8; transition: .3s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Modals & Image Croppers */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+        .modal-box { background: var(--modal-bg); border-radius: 24px; padding: 20px; width: 100%; max-width: 410px; max-height: 88vh; overflow-y: auto; }
+        .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px 0; }
+        .method-btn { padding: 11px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--glass-inner); color: var(--text); font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; }
+        .method-btn.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+        .loading-text { font-size: 11.5px; color: var(--primary); font-weight: bold; margin-top: 4px; }
+
+        /* Cropper Preview Areas */
+        .crop-preview-area {
+            width: 140px; height: 140px; border-radius: 50%; overflow: hidden;
+            margin: 10px auto; border: 3px solid var(--primary); position: relative; background: #0f172a;
+        }
+        .crop-preview-area img {
+            position: absolute; top: 50%; left: 50%; transform-origin: center center; max-width: none;
+        }
+        .bg-crop-preview-area {
+            width: 100%; height: 82px; border-radius: 0 0 18px 18px; overflow: hidden;
+            margin: 10px auto; border: 2.5px solid var(--primary); position: relative; background: #0f172a;
+        }
+        .bg-crop-preview-area img {
+            position: absolute; top: 50%; left: 50%; transform-origin: center center; max-width: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ১. নতুন অ্যাকাউন্ট সেটআপ স্ক্রিন -->
+<div id="auth-screen" class="auth-wrapper hidden">
+    <div class="auth-box">
+        <h2 style="text-align:center; color:var(--primary); margin-bottom:4px;">👤 নতুন প্রোফাইল সেটআপ</h2>
+        <p style="text-align:center; font-size:12px; opacity:0.8; margin-bottom:14px;">আপনার ব্যক্তিগত ও ব্যবসার হিসাব সুরক্ষিত রাখুন</p>
+        
+        <img id="setup-preview-img" class="profile-preview" src="" alt="Profile">
+        <div class="form-group" style="text-align:center;">
+            <label for="setup-img-file" style="color:var(--primary); cursor:pointer; font-size:13px;">📷 প্রোফাইল ছবি নির্বাচন করুন (জুম/পজিশন করা যাবে)</label>
+            <input type="file" id="setup-img-file" accept="image/*" class="hidden" onchange="openImageCropper(event, 'setup')">
+            <div id="setup-img-status" class="loading-text hidden">ছবি প্রসেস হচ্ছে...</div>
+        </div>
+
+        <div class="form-group"><label>আপনার পুরো নাম *</label><input type="text" id="setup-name" placeholder="যেমন: মাহাদী হাসান সরদার" autocomplete="off"></div>
+        <div class="form-group"><label>ঠিকানা / ডিটেইলস</label><input type="text" id="setup-details" placeholder="যেমন: আল-খারজ, সৌদি আরব" autocomplete="off"></div>
+        <div class="form-row">
+            <div><label>ইউজারনেম *</label><input type="text" id="setup-user" placeholder="ইউজারনেম" autocomplete="off"></div>
+            <div><label>পাসওয়ার্ড *</label><input type="password" id="setup-pass" placeholder="পাসওয়ার্ড" autocomplete="new-password"></div>
+        </div>
+        <div class="form-group">
+            <label>৪ ডিজিটের রিকভারি পিন (পাসওয়ার্ড ভুলে গেলে লাগবে) *</label>
+            <input type="text" inputmode="numeric" maxlength="4" id="setup-pin" placeholder="যেমন: 1234" oninput="cleanNumberInput(this)" autocomplete="off">
+        </div>
+        <button class="submit-btn" onclick="completeSetup()">অ্যাকাউন্ট তৈরি ও প্রবেশ করুন →</button>
+    </div>
+</div>
+
+<!-- ২. লগইন স্ক্রিন -->
+<div id="login-screen" class="auth-wrapper hidden">
+    <div class="auth-box" style="text-align:center;">
+        <img id="login-profile-img" class="profile-preview" src="" alt="User">
+        <h2 id="login-username-display" style="margin-bottom:3px; font-size:20px;">স্বাগতম</h2>
+        <p id="login-details-display" style="font-size:12.5px; opacity:0.8; margin-bottom:16px;"></p>
+        
+        <div class="form-group" style="text-align:left;"><label>ইউজারনেম</label><input type="text" id="login-user" autocomplete="off"></div>
+        <div class="form-group" style="text-align:left;"><label>পাসওয়ার্ড</label><input type="password" id="login-pass" placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password"></div>
+        <button class="submit-btn" onclick="verifyLogin()">🔓 লগইন করুন</button>
+        
+        <div style="margin-top:14px;">
+            <span onclick="openForgotModal()" style="font-size:12.5px; color:var(--primary); font-weight:bold; cursor:pointer; text-decoration:underline;">পাসওয়ার্ড ভুলে গেছেন? রিসেট করুন</span>
+        </div>
+    </div>
+</div>
+
+<!-- পাসওয়ার্ড রিকভারি পপ-আপ -->
+<div id="forgot-modal" class="modal-overlay hidden" onclick="closeForgotOnBg(event)">
+    <div class="modal-box">
+        <h3 style="font-size:17px; color:var(--primary); margin-bottom:6px;">🔑 পাসওয়ার্ড রিকভারি</h3>
+        <p style="font-size:12px; opacity:0.8; margin-bottom:12px;">অ্যাকাউন্ট খোলার সময় দেওয়া ৪ ডিজিটের রিকভারি পিনটি দিন:</p>
+        <div class="form-group"><label>৪ ডিজিটের পিন</label><input type="text" inputmode="numeric" maxlength="4" id="recover-pin-input" placeholder="৪ ডিজিটের পিন" oninput="cleanNumberInput(this)"></div>
+        <div class="form-group"><label>নতুন পাসওয়ার্ড দিন</label><input type="password" id="recover-new-pass" placeholder="নতুন পাসওয়ার্ড লিখুন"></div>
+        <button class="submit-btn" onclick="resetPasswordWithPin()">✅ পাসওয়ার্ড পরিবর্তন করুন</button>
+        <button onclick="closeForgotModal()" style="width:100%; margin-top:10px; background:none; border:none; color:var(--text); opacity:0.7; font-size:13px; cursor:pointer;">বন্ধ করুন</button>
+    </div>
+</div>
+
+<!-- প্রোফাইল ছবি জুম ও পজিশন ক্রপার মোডাল -->
+<div id="crop-modal" class="modal-overlay hidden">
+    <div class="modal-box" style="text-align:center;">
+        <h3 style="font-size:16px; color:var(--primary);">🖼️ প্রোফাইল ছবি জুম ও পজিশন</h3>
+        <p style="font-size:11.5px; opacity:0.8;">স্লাইডার টেনে ছবি জুম ও ডানে-বামে সেট করুন</p>
+        <div class="crop-preview-area">
+            <img id="crop-target-img" src="" alt="Crop">
+        </div>
+        <div class="form-group" style="text-align:left;">
+            <label>🔍 জুম (Zoom): <span id="zoom-val-lbl">100%</span></label>
+            <input type="range" id="crop-zoom" min="0.5" max="3" step="0.05" value="1" oninput="updateCropPreview()">
+        </div>
+        <div class="form-row" style="text-align:left;">
+            <div>
+                <label>↔️ ডানে-বামে (X)</label>
+                <input type="range" id="crop-x" min="-100" max="100" step="1" value="0" oninput="updateCropPreview()">
+            </div>
+            <div>
+                <label>↕️ উপরে-নিচে (Y)</label>
+                <input type="range" id="crop-y" min="-100" max="100" step="1" value="0" oninput="updateCropPreview()">
+            </div>
+        </div>
+        <button class="submit-btn" onclick="applyCroppedImage()">✅ ছবি সেট করুন</button>
+        <button onclick="closeCropModal()" style="width:100%; margin-top:8px; background:none; border:none; color:var(--text); opacity:0.7; font-size:13px; cursor:pointer;">বাতিল করুন</button>
+    </div>
+</div>
+
+<!-- হেডার ব্যাকগ্রাউন্ড ছবি জুম ও পজিশন ক্রপার মোডাল -->
+<div id="bg-crop-modal" class="modal-overlay hidden">
+    <div class="modal-box" style="text-align:center;">
+        <h3 style="font-size:16px; color:var(--primary);">🏞️ ব্যাকগ্রাউন্ড ছবি জুম ও পজিশন</h3>
+        <p style="font-size:11.5px; opacity:0.8;">স্লাইডার টেনে ব্যাকগ্রাউন্ড জুম ও পজিশন ঠিক করুন</p>
+        <div class="bg-crop-preview-area">
+            <img id="bg-crop-target-img" src="" alt="BG Crop">
+        </div>
+        <div class="form-group" style="text-align:left;">
+            <label>🔍 জুম (Zoom): <span id="bg-zoom-val-lbl">100%</span></label>
+            <input type="range" id="bg-crop-zoom" min="0.5" max="3" step="0.05" value="1" oninput="updateBgCropPreview()">
+        </div>
+        <div class="form-row" style="text-align:left;">
+            <div>
+                <label>↔️ ডানে-বামে (X)</label>
+                <input type="range" id="bg-crop-x" min="-150" max="150" step="1" value="0" oninput="updateBgCropPreview()">
+            </div>
+            <div>
+                <label>↕️ উপরে-নিচে (Y)</label>
+                <input type="range" id="bg-crop-y" min="-100" max="100" step="1" value="0" oninput="updateBgCropPreview()">
+            </div>
+        </div>
+        <button class="submit-btn" onclick="applyCroppedHeaderBg()">✅ ব্যাকগ্রাউন্ড সেভ করুন</button>
+        <button onclick="closeBgCropModal()" style="width:100%; margin-top:8px; background:none; border:none; color:var(--text); opacity:0.7; font-size:13px; cursor:pointer;">বাতিল করুন</button>
+    </div>
+</div>
+
+<!-- সব ইন্টারনেট কাস্টমার দেখার পপ-আপ মোডাল -->
+<div id="all-customers-modal" class="modal-overlay hidden" onclick="closeAllCustModalBg(event)">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;">
+            <h3 style="font-size:16px; color:var(--secondary);">👥 মোট কাস্টমার (<span id="modal-total-cust-count">0</span> জন)</h3>
+            <button onclick="closeAllCustModal()" style="background:none; border:none; color:var(--text); font-size:20px; cursor:pointer;">✕</button>
+        </div>
+        <input type="text" id="modal-cust-search" placeholder="🔍 নাম বা আইডি দিয়ে খুঁজুন..." oninput="renderAllCustomersModal()" style="margin-bottom:10px;">
+        <div id="all-customers-modal-list" style="max-height:55vh; overflow-y:auto;"></div>
+    </div>
+</div>
+
+<!-- কাস্টমারের সব মাসের বকেয়া ও পেমেন্ট হিস্ট্রি পপ-আপ মোডাল -->
+<div id="cust-details-modal" class="modal-overlay hidden" onclick="closeCustDetailsBg(event)">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;">
+            <div>
+                <h3 id="cd-modal-title" style="font-size:16.5px; color:var(--secondary);"></h3>
+                <p id="cd-modal-sub" style="font-size:11.5px; opacity:0.8;"></p>
+            </div>
+            <button onclick="closeCustDetailsModal()" style="background:none; border:none; color:var(--text); font-size:20px; cursor:pointer;">✕</button>
+        </div>
+        <div id="cd-modal-summary" style="background:var(--secondary-light); padding:10px 12px; border-radius:12px; margin-bottom:12px; font-size:12.5px; font-weight:bold;"></div>
+        <div style="font-size:12px; font-weight:bold; margin-bottom:8px; opacity:0.85;">📅 মাস অনুযায়ী বিলের বিবরণ:</div>
+        <div id="cd-modal-months-list" style="max-height:52vh; overflow-y:auto;"></div>
+    </div>
+</div>
+
+<!-- ৩. থ্রি-ডট সাইড ড্রয়ার -->
+<div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
+<div id="side-drawer" class="side-drawer hidden">
+    <div class="drawer-header">
+        <strong style="font-size:16px; color:var(--primary);" data-i18n="drawerTitle">📊 সম্পূর্ণ হিসাব ও প্রোফাইল</strong>
+        <button onclick="closeDrawer()" style="background:none; border:none; color:var(--text); font-size:22px; cursor:pointer;">✕</button>
+    </div>
+
+    <div class="drawer-prof-box" onclick="openProfileFromDrawer()">
+        <img id="drawer-prof-img" src="" alt="Profile">
+        <div style="overflow:hidden;">
+            <h4 id="drawer-prof-name" style="font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></h4>
+            <p id="drawer-prof-details" style="font-size:11.5px; opacity:0.78;"></p>
+            <span style="font-size:11.5px; color:var(--primary); font-weight:bold;" data-i18n="editProfileLink">👤 প্রোফাইল, ভাষা ও মুদ্রা →</span>
+        </div>
+    </div>
+
+    <div style="font-size:12px; font-weight:bold; margin-bottom:9px; opacity:0.8;"><span data-i18n="tapCardHint">হিসাব দেখতে কার্ডে ট্যাপ করুন</span> (<span class="curr-label">SAR</span>):</div>
+    
+    <div class="drawer-stat-card" style="border-left: 5px solid var(--primary);" onclick="navigateFromDrawer('bazar')">
+        <div class="drawer-stat-row">
+            <span data-i18n="bazarBalTitle">🛒 বাজার ব্যালেন্স</span>
+            <strong style="color:var(--primary);"><span id="drw-bazar-bal">0</span> <span class="curr-label">SAR</span> ↗</strong>
+        </div>
+        <div class="drawer-stat-sub"><span data-i18n="totalJoma">মোট জমা</span>: <span id="drw-bazar-joma">0</span> <span class="curr-label">SAR</span> • <span data-i18n="expense">খরচ</span>: <span id="drw-bazar-cost">0</span> <span class="curr-label">SAR</span></div>
+    </div>
+
+    <div class="drawer-stat-card" style="border-left: 5px solid var(--secondary);" onclick="navigateFromDrawer('isp')">
+        <div class="drawer-stat-row">
+            <span data-i18n="ispBalTitle">🌐 ইন্টারনেট ব্যালেন্স</span>
+            <strong style="color:var(--secondary);"><span id="drw-isp-paid">0</span> <span class="curr-label">SAR</span> ↗</strong>
+        </div>
+        <div class="drawer-stat-sub"><span data-i18n="dueRemaining">বকেয়া বাকি আছে</span>: <strong style="color:var(--danger);"><span id="drw-isp-due">0</span> <span class="curr-label">SAR</span></strong> • কাস্টমার: <strong id="drw-isp-cust-count">0</strong> জন</div>
+    </div>
+
+    <div class="drawer-stat-card" style="border-left: 5px solid var(--family);" onclick="navigateFromDrawer('family')">
+        <div class="drawer-stat-row">
+            <span data-i18n="homeSentTitle">🏠 বাড়িতে পাঠানো টাকা</span>
+            <strong style="color:var(--family);"><span id="drw-home-sent">0</span> <span class="curr-label">SAR</span> ↗</strong>
+        </div>
+        <div class="drawer-stat-sub" data-i18n="homeSentSub">পরিবার ও বাড়ির জন্য প্রেরিত মোট</div>
+    </div>
+
+    <div class="drawer-stat-card" style="border-left: 5px solid #9333ea;" onclick="navigateFromDrawer('family')">
+        <div class="drawer-stat-row">
+            <span data-i18n="familyExpTitle">👨‍👩‍👧‍👦 বউ-বাচ্চা ও পরিবার খরচ</span>
+            <strong style="color:#9333ea;"><span id="drw-family-exp">0</span> <span class="curr-label">SAR</span> ↗</strong>
+        </div>
+        <div class="drawer-stat-sub"><span data-i18n="totalFamilyExp">সর্বমোট পারিবারিক ব্যয়</span>: <strong id="drw-total-family">0</strong> <span class="curr-label">SAR</span></div>
+    </div>
+
+    <div class="drawer-stat-card" style="border-left: 5px solid var(--personal);" onclick="navigateFromDrawer('personal')">
+        <div class="drawer-stat-row">
+            <span data-i18n="personalExpTitle">👤 আমার নিজের খরচ</span>
+            <strong style="color:var(--personal);"><span id="drw-personal-exp">0</span> <span class="curr-label">SAR</span> ↗</strong>
+        </div>
+        <div class="drawer-stat-sub" data-i18n="personalExpSub">খাওয়া-দাওয়া, কেনাকাটা ও ব্যক্তিগত ব্যয়</div>
+    </div>
+
+    <div class="drawer-stat-card" style="border-left: 5px solid var(--prayer);" onclick="navigateFromDrawer('prayer')">
+        <div class="drawer-stat-row">
+            <span data-i18n="prayerTimesTitle">🕌 নামাজ, কোরআন ও হাদিস</span>
+            <strong style="color:var(--prayer);"><span id="drw-next-prayer">ফজর</span> ↗</strong>
+        </div>
+        <div class="drawer-stat-sub" data-i18n="prayerSub">৫ ওয়াক্ত নামাজ, ৩০ পারা কোরআন, দোয়া ও হাদিস</div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+
+    <button class="drawer-btn" onclick="openProfileFromDrawer()" data-i18n="btnSettings">⚙️ প্রোফাইল, ভাষা ও ব্যাকগ্রাউন্ড</button>
+    <button class="drawer-btn" onclick="exportBazarExcel()" data-i18n="btnExcel">📊 বাজার ও জমার Excel ডাউনলোড</button>
+    <button class="drawer-btn" onclick="exportBackup()" data-i18n="btnBackup">☁️ সম্পূর্ণ ব্যাকআপ (Drive-এ সেভ করুন)</button>
+    <button class="drawer-btn" onclick="document.getElementById('import-file').click()" data-i18n="btnRestore">📥 ব্যাকআপ ফাইল রিস্টোর করুন</button>
+    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)">
+    
+    <button class="drawer-btn" style="color:var(--danger); border-color:#fca5a5; margin-top:10px; background:rgba(254, 226, 226, 0.7);" onclick="logoutApp()" data-i18n="btnLogout">🚪 লগআউট করুন</button>
+</div>
+
+<!-- ৪. মূল অ্যাপ ইন্টারফেস -->
+<div id="app-content" class="container hidden">
+    <!-- Top Header with Custom Zoomable Background & Dual Live Clock -->
+    <div class="header" id="main-header-banner">
+        <div id="header-bg-layer" class="header-bg-layer"></div>
+        <div class="header-left" style="cursor:pointer;" onclick="switchTab('profile')">
+            <img src="" id="header-prof-img" class="header-avatar" alt="Profile">
+            <div class="header-title">
+                <h1 id="header-greeting">হিসাব খাতা</h1>
+                <p id="header-sub-details">বাজার, নেট বিল, পরিবার ও নামাজ</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="live-clock-box">
+                <div class="live-clock-time" id="live-clock-time">00:00:00</div>
+                <div class="live-clock-bd" id="live-clock-bd">🇧🇩 00:00:00</div>
+                <div class="live-clock-date" id="live-clock-date">--/--/----</div>
+            </div>
+            <button class="menu-dots-btn" onclick="openDrawer()" title="মেনু ও হিসাব">⋮</button>
+        </div>
+    </div>
+
+    <!-- ড্যাশবোর্ড অংশ -->
+    <div id="main-dashboard-area">
+        <div class="balance-grid">
+            <div class="balance-card bazar-theme" onclick="switchTab('bazar')">
+                <div class="balance-title">
+                    <span data-i18n="bazarBalTitle">🛒 বাজারের ব্যালেন্স</span>
+                    <span style="font-size:11px;">↗</span>
+                </div>
+                <div class="balance-amount"><span id="bal-bazar">0</span> <span class="curr-label">SAR</span></div>
+                <div class="sub-stat">
+                    <span data-i18n="totalJoma">মোট জমা</span>: <strong id="bazar-joma-sub">0</strong> <span class="curr-label">SAR</span><br>
+                    <span data-i18n="bazarCost">বাজার খরচ</span>: <strong style="color:#ea580c;" id="bazar-cost-sub">0</strong> <span class="curr-label">SAR</span>
+                </div>
+                <div class="progress-container">
+                    <div id="bazar-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+            
+            <div class="balance-card isp-theme" onclick="switchTab('isp')">
+                <div class="balance-title">
+                    <span data-i18n="ispBalTitle">🌐 ইন্টারনেট ব্যালেন্স</span>
+                    <span style="font-size:11px;">↗</span>
+                </div>
+                <div class="balance-amount"><span id="isp-collected">0</span> <span class="curr-label">SAR</span></div>
+                <div class="sub-stat">
+                    <span data-i18n="collected">আদায় হয়েছে</span>: <strong id="isp-paid-sub">0</strong> <span class="curr-label">SAR</span><br>
+                    <span data-i18n="dueRemaining">বকেয়া বাকি</span>: <strong style="color:var(--danger);" id="isp-due-sub">0</strong> <span class="curr-label">SAR</span>
+                </div>
+                <div class="progress-container">
+                    <div id="isp-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- নেভিগেশন ট্যাব -->
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-bazar" onclick="switchTab('bazar')">🛒<br><span data-i18n="tabBazar">বাজার</span></button>
+            <button class="tab-btn" id="tab-joma" onclick="switchTab('joma')">💵<br><span data-i18n="tabJoma">জমা</span></button>
+            <button class="tab-btn" id="tab-isp" onclick="switchTab('isp')">🌐<br><span data-i18n="tabIsp">নেট বিল</span></button>
+            <button class="tab-btn" id="tab-family" onclick="switchTab('family')">🏠<br><span data-i18n="tabFamily">পরিবার</span></button>
+            <button class="tab-btn" id="tab-personal" onclick="switchTab('personal')">👤<br><span data-i18n="tabPersonal">নিজের</span></button>
+            <button class="tab-btn" id="tab-prayer" onclick="switchTab('prayer')">🕌<br><span data-i18n="tabPrayer">নামাজ</span></button>
+        </div>
+
+        <!-- ট্যাব ১: বাজার খরচ -->
+        <div id="sec-bazar">
+            <div class="card">
+                <div class="card-title">
+                    <span data-i18n="addBazarTitle">নতুন বাজার যোগ করুন</span>
+                    <div style="display:flex; gap:5px;">
+                        <button class="excel-btn" onclick="exportBazarExcel()">📊 Excel</button>
+                        <button class="pdf-btn" onclick="downloadSectionPDF('sec-bazar', 'Bazar_Report')">📥 PDF</button>
+                    </div>
+                </div>
+                <div class="quick-tags">
+                    <span class="tag" onclick="fillBazar('চাল')">🍚 চাল</span>
+                    <span class="tag" onclick="fillBazar('ডাল')">🍲 ডাল</span>
+                    <span class="tag" onclick="fillBazar('মুরগি')">🍗 মুরগি</span>
+                    <span class="tag" onclick="fillBazar('মাছ')">🐟 মাছ</span>
+                    <span class="tag" onclick="fillBazar('সবজি')">🥬 সবজি</span>
+                </div>
+                <div class="form-row">
+                    <div><label data-i18n="lblDate">তারিখ</label><input type="date" id="bazar-date"></div>
+                    <div><label data-i18n="lblBazarName">বাজারের নাম *</label><input type="text" id="bazar-name" placeholder="নাম লিখুন" autocomplete="off"></div>
+                </div>
+                <div class="form-row">
+                    <div><label data-i18n="lblQty">পরিমাণ</label><input type="text" id="bazar-qty" placeholder="পরিমাণ লিখুন" autocomplete="off"></div>
+                    <div><label><span data-i18n="lblCost">খরচ</span> (<span class="curr-label">SAR</span>) *</label><input type="text" inputmode="decimal" id="bazar-cost" placeholder="টাকার পরিমাণ" oninput="cleanNumberInput(this)" autocomplete="off"></div>
+                </div>
+                <button class="submit-btn" onclick="addBazar()" data-i18n="btnAddBazar">+ বাজার খরচ যোগ করুন</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="font-size:14.5px;"><span data-i18n="bazarChartTitle">🛒 বাজার খরচের ভিজ্যুয়াল চার্ট</span></div>
+                <div class="chart-container">
+                    <canvas id="bazar-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:10px; font-size:14.5px;">
+                    <span data-i18n="bazarListTitle">বাজারের তালিকা</span><span style="color:#ea580c;"><span data-i18n="totalBazar">মোট বাজার</span>: <span id="sub-bazar-total">0</span> <span class="curr-label">SAR</span></span>
+                </div>
+                <div id="bazar-list"></div>
+            </div>
+        </div>
+
+        <!-- ট্যাব ২: জমা হিসাব -->
+        <div id="sec-joma" class="hidden">
+            <div class="card">
+                <div class="card-title">
+                    <span data-i18n="addJomaTitle">সদস্যের জমা যোগ করুন</span>
+                    <div style="display:flex; gap:5px;">
+                        <button class="excel-btn" onclick="exportBazarExcel()">📊 Excel</button>
+                        <button class="pdf-btn" onclick="downloadSectionPDF('sec-joma', 'Deposit_Report')">📥 PDF</button>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div><label data-i18n="lblDepositor">জমাকারীর নাম *</label><input type="text" id="joma-name" placeholder="নাম লিখুন" autocomplete="off"></div>
+                    <div><label data-i18n="lblDate">তারিখ</label><input type="date" id="joma-date"></div>
+                </div>
+                <div class="form-group"><label><span data-i18n="lblAmount">জমার পরিমাণ</span> (<span class="curr-label">SAR</span>) *</label><input type="text" inputmode="decimal" id="joma-amount" placeholder="টাকার পরিমাণ" oninput="cleanNumberInput(this)" autocomplete="off"></div>
+                <button class="submit-btn btn-blue" onclick="addJoma()" data-i18n="btnAddJoma">+ জমা যোগ করুন</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="font-size:14.5px;"><span data-i18n="jomaChartTitle">💵 সদস্য জমার অনুপাত</span></div>
+                <div class="chart-container" style="height:240px;">
+                    <canvas id="joma-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:10px; font-size:14.5px;">
+                    <span data-i18n="memberJomaTitle">সদস্য অনুযায়ী জমা</span><span style="color:var(--secondary);"><span data-i18n="totalJoma">মোট জমা</span>: <span id="sub-joma-total">0</span> <span class="curr-label">SAR</span></span>
+                </div>
+                <div id="member-summary" style="margin-bottom:12px;"></div>
+                <div id="joma-list"></div>
+            </div>
+        </div>
+
+        <!-- ট্যাব ৩: ইন্টারনেট বিল -->
+        <div id="sec-isp" class="hidden">
+            <div class="bulk-box" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div style="flex:1;">
+                    <div style="font-size:13.5px; font-weight:bold; color:var(--secondary); margin-bottom:4px;" data-i18n="bulkBillTitle">⚡ এক ক্লিকে সবার পরের মাসের বিল</div>
+                    <p style="font-size:11px; opacity:0.85; margin-bottom:8px;">আগের বকেয়া থাকলে অটো নতুন বিলের সাথে যুক্ত হবে</p>
+                    <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:7px;">
+                        <select id="bulk-month-select" style="padding:7px; font-size:12px;"></select>
+                        <button class="submit-btn btn-blue" style="margin-top:0; padding:7px; font-size:11.5px;" onclick="generateMonthlyBills()" data-i18n="btnBulkBill">+ বিল যোগ</button>
+                    </div>
+                </div>
+                <div class="cust-counter-circle" onclick="openAllCustModal()" title="সব কাস্টমার দেখতে ক্লিক করুন">
+                    <span class="cust-counter-num" id="isp-round-cust-count">0</span>
+                    <span class="cust-counter-lbl">কাস্টমার<br>দেখুন</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="color:var(--secondary);">
+                    <span data-i18n="newCustTitle">🌐 নতুন কাস্টমার ও নেট বিল</span>
+                    <button class="pdf-btn" onclick="downloadSectionPDF('sec-isp', 'ISP_Bill_Report')">📥 PDF</button>
+                </div>
+                <div class="form-row">
+                    <div><label data-i18n="lblCustName">কাস্টমারের নাম *</label><input type="text" id="isp-cust-name" placeholder="কাস্টমারের নাম লিখুন" autocomplete="off"></div>
+                    <div><label data-i18n="lblCustId">কাস্টমার আইডি *</label><input type="text" id="isp-cust-id" placeholder="আইডি নম্বর লিখুন" autocomplete="off"></div>
+                </div>
+                <div class="form-row">
+                    <div><label data-i18n="lblPhone">ফোন নম্বর</label><input type="tel" id="isp-cust-phone" placeholder="ফোন নম্বর লিখুন" autocomplete="off"></div>
+                    <div><label data-i18n="lblPkg">প্যাকেজ বিবরণ</label><input type="text" id="isp-package" placeholder="প্যাকেজ লিখুন" autocomplete="off"></div>
+                </div>
+                <div class="form-row">
+                    <div><label><span data-i18n="lblMonthlyBill">মাসিক বিল</span> (<span class="curr-label">SAR</span>) *</label><input type="text" inputmode="decimal" id="isp-amount" placeholder="টাকার পরিমাণ" oninput="cleanNumberInput(this)" autocomplete="off"></div>
+                    <div>
+                        <label data-i18n="lblBillMonth">বিলিং মাস *</label>
+                        <select id="isp-month-select"></select>
+                    </div>
+                </div>
+                <button class="submit-btn btn-blue" onclick="addISPCustomer()" data-i18n="btnAddCust">+ কাস্টমার যুক্ত করুন</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span data-i18n="dueCustListTitle">কাস্টমার বিল তালিকা</span>
+                    <select id="isp-filter-status" onchange="renderAll()" style="width:115px; padding:5px 8px; font-size:11.5px;">
+                        <option value="due">শুধু বকেয়া</option>
+                        <option value="paid">পরিশোধিত</option>
+                        <option value="all">সব বিল</option>
+                    </select>
+                </div>
+                <input type="text" id="isp-search" placeholder="🔍 নাম, আইডি বা ফোন দিয়ে খুঁজুন..." oninput="renderAll()" style="margin-bottom:8px;">
+                <p style="font-size:11px; opacity:0.8; margin-bottom:10px;" data-i18n="tapToPayHint">👆 কাস্টমারের নামের ওপর ট্যাপ করলে তার কোন কোন মাসের বকেয়া আছে তা দেখতে ও পেমেন্ট নিতে পারবেন</p>
+                <div id="isp-customer-list"></div>
+            </div>
+        </div>
+
+        <!-- ট্যাব ৪: বাড়ি ও পরিবার খরচ -->
+        <div id="sec-family" class="hidden">
+            <div class="card">
+                <div class="card-title" style="color:var(--family);">
+                    <span data-i18n="familyCardTitle">🏠 বাড়িতে পাঠানো টাকা ও পরিবার খরচ</span>
+                    <button class="pdf-btn" onclick="downloadSectionPDF('sec-family', 'Family_Expense_Report')">📥 PDF</button>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label data-i18n="lblExpType">খরচের ধরন *</label>
+                        <select id="fam-category">
+                            <option value="বাড়িতে পাঠানো টাকা">🏠 বাড়িতে পাঠানো টাকা</option>
+                            <option value="বউ-বাচ্চাদের খরচ">👨‍👩‍👧‍👦 বউ-বাচ্চাদের খরচ</option>
+                            <option value="বাবা-মা / পরিবার">👴 বাবা-মা / পরিবার</option>
+                            <option value="অন্যান্য পারিবারিক">💼 অন্যান্য পারিবারিক</option>
+                        </select>
+                    </div>
+                    <div><label data-i18n="lblDate">তারিখ</label><input type="date" id="fam-date"></div>
+                </div>
+                <div class="form-row">
+                    <div><label data-i18n="lblDesc">কাকে দিলেন / বিবরণ *</label><input type="text" id="fam-desc" placeholder="নাম বা বিবরণ লিখুন" autocomplete="off"></div>
+                    <div><label><span data-i18n="lblAmount">টাকার পরিমাণ</span> (<span class="curr-label">SAR</span>) *</label><input type="text" inputmode="decimal" id="fam-amount" placeholder="টাকার পরিমাণ" oninput="cleanNumberInput(this)" autocomplete="off"></div>
+                </div>
+                <button class="submit-btn btn-purple" onclick="addFamilyExpense()" data-i18n="btnAddHisab">+ হিসাব যুক্ত করুন</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="font-size:14.5px;"><span data-i18n="familyChartTitle">👨‍👩‍👧‍👦 পারিবারিক খরচের অনুপাত</span></div>
+                <div class="chart-container" style="height:230px;">
+                    <canvas id="family-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:10px; font-size:14.5px;">
+                    <span data-i18n="familyListTitle">বাড়ি ও পরিবারের হিসাব তালিকা</span>
+                    <span style="color:var(--family);"><span data-i18n="total">মোট</span>: <span id="sub-family-total">0</span> <span class="curr-label">SAR</span></span>
+                </div>
+                <div id="family-list"></div>
+            </div>
+        </div>
+
+        <!-- ট্যাব ৫: আমার নিজের খরচ -->
+        <div id="sec-personal" class="hidden">
+            <div class="card" style="background:var(--personal-light);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-size:12.5px; font-weight:bold; color:var(--personal);" data-i18n="personalExpTitle">👤 আমার মোট ব্যক্তিগত খরচ</div>
+                        <div style="font-size:23px; font-weight:900; margin-top:3px;"><span id="pers-total-display">0</span> <span class="curr-label">SAR</span></div>
+                    </div>
+                    <div style="text-align:right;">
+                        <label style="font-size:11px;"><span data-i18n="monthlyBudget">মাসিক বাজেট</span> (<span class="curr-label">SAR</span>)</label>
+                        <input type="text" inputmode="decimal" id="pers-budget-input" placeholder="বাজেট সেট করুন" style="width:120px; padding:7px 9px; font-size:12.5px; text-align:right;" oninput="cleanNumberInput(this); updatePersonalBudget();">
+                    </div>
+                </div>
+                <div class="progress-container" style="margin-top:11px;">
+                    <div id="personal-progress-bar" class="progress-bar personal-bar" style="width: 0%;"></div>
+                </div>
+                <div id="pers-budget-alert" style="font-size:11px; margin-top:7px; font-weight:bold; color:var(--personal);"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="color:var(--personal);">
+                    <span data-i18n="addPersonalTitle">🍔 নিজের খাওয়া-দাওয়া ও কেনাকাটা যোগ করুন</span>
+                    <button class="pdf-btn" onclick="downloadSectionPDF('sec-personal', 'Personal_Expense_Report')">📥 PDF</button>
+                </div>
+                <div class="quick-tags">
+                    <span class="tag" onclick="fillPersonal('নাস্তা / চা', 'খাওয়া-দাওয়া')">☕ নাস্তা / চা</span>
+                    <span class="tag" onclick="fillPersonal('দুপুরের খাবার', 'খাওয়া-দাওয়া')">🍛 দুপুরের খাবার</span>
+                    <span class="tag" onclick="fillPersonal('রাতের খাবার', 'খাওয়া-দাওয়া')">🍽️ রাতের খাবার</span>
+                    <span class="tag" onclick="fillPersonal('মোবাইল রিচার্জ / এমবি', 'মোবাইল ও ইন্টারনেট')">📱 রিচার্জ / এমবি</span>
+                    <span class="tag" onclick="fillPersonal('কেনাকাটা', 'কেনাকাটা ও পোশাক')">🛍️ কেনাকাটা</span>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label data-i18n="lblExpType">খরচের ধরন *</label>
+                        <select id="pers-category">
+                            <option value="খাওয়া-দাওয়া">🍔 খাওয়া-দাওয়া</option>
+                            <option value="কেনাকাটা ও পোশাক">🛍️ কেনাকাটা ও পোশাক</option>
+                            <option value="মোবাইল ও ইন্টারনেট">📱 মোবাইল ও ইন্টারনেট</option>
+                            <option value="যাতায়াত ও ভাড়া">🚕 যাতায়াত ও ভাড়া</option>
+                            <option value="অন্যান্য নিজের খরচ">🧾 অন্যান্য নিজের খরচ</option>
+                        </select>
+                    </div>
+                    <div><label data-i18n="lblDate">তারিখ</label><input type="date" id="pers-date"></div>
+                </div>
+                <div class="form-row">
+                    <div><label data-i18n="lblBought">কী কিনলেন / খেলেন *</label><input type="text" id="pers-desc" placeholder="বিবরণ লিখুন" autocomplete="off"></div>
+                    <div><label><span data-i18n="lblCost">খরচ</span> (<span class="curr-label">SAR</span>) *</label><input type="text" inputmode="decimal" id="pers-amount" placeholder="টাকার পরিমাণ" oninput="cleanNumberInput(this)" autocomplete="off"></div>
+                </div>
+                <button class="submit-btn btn-amber" onclick="addPersonalExpense()" data-i18n="btnAddPersonal">+ নিজের খরচ যোগ করুন</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="font-size:14.5px;"><span data-i18n="personalChartTitle">👤 ব্যক্তিগত খরচের বিভাগসমূহ</span></div>
+                <div class="chart-container" style="height:230px;">
+                    <canvas id="personal-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:10px; font-size:14.5px;">
+                    <span data-i18n="personalListTitle">আমার খরচের তালিকা</span>
+                    <span style="color:var(--personal);"><span data-i18n="total">মোট</span>: <span id="sub-personal-total">0</span> <span class="curr-label">SAR</span></span>
+                </div>
+                <div id="personal-list"></div>
+            </div>
+        </div>
+
+        <!-- ট্যাব ৬: নামাজের সময়সূচী, ৩০ পারা কোরআন, দোয়া ও হাদিস -->
+        <div id="sec-prayer" class="hidden">
+            <div class="card" style="background:var(--prayer-light);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-size:13.5px; font-weight:bold; color:var(--prayer);" data-i18n="prayerTimesTitle">🕌 নামাজের সময়সূচী ও ইসলামিক কর্নার</div>
+                        <p style="font-size:11px; opacity:0.85; margin-top:2px;">৫ ওয়াক্ত নামাজ, ৩০ পারা কোরআন (বাংলা অর্থসহ), দোয়া ও হাদিস</p>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="font-size:10px; font-weight:bold; color:var(--prayer);">🇧🇩 বাংলাদেশ সময়</span>
+                        <div id="prayer-tab-clock" style="font-size:14px; font-weight:800;">00:00:00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ৫ ওয়াক্ত নামাজের সময়সূচী -->
+            <div class="card">
+                <div class="card-title" style="color:var(--prayer);">
+                    <span data-i18n="waqtListTitle">ওয়াক্ত ও জামাতের সময়</span>
+                    <input type="text" id="prayer-city" placeholder="শহর (যেমন: আল-খারজ)" style="width:140px; padding:6px 8px; font-size:12px;">
+                </div>
+
+                <div class="prayer-row" id="row-fajr">
+                    <div class="prayer-name">🌅 <span>ফজর (Fajr)</span></div>
+                    <input type="time" id="time-fajr" class="prayer-time-input">
+                </div>
+                <div class="prayer-row" id="row-dhuhr">
+                    <div class="prayer-name">☀️ <span>যোহর (Dhuhr)</span></div>
+                    <input type="time" id="time-dhuhr" class="prayer-time-input">
+                </div>
+                <div class="prayer-row" id="row-asr">
+                    <div class="prayer-name">🌤️ <span>আসর (Asr)</span></div>
+                    <input type="time" id="time-asr" class="prayer-time-input">
+                </div>
+                <div class="prayer-row" id="row-maghrib">
+                    <div class="prayer-name">🌇 <span>মাগরিব (Maghrib)</span></div>
+                    <input type="time" id="time-maghrib" class="prayer-time-input">
+                </div>
+                <div class="prayer-row" id="row-isha">
+                    <div class="prayer-name">🌙 <span>এশা (Isha)</span></div>
+                    <input type="time" id="time-isha" class="prayer-time-input">
+                </div>
+                <div class="prayer-row" id="row-jummah">
+                    <div class="prayer-name">🕌 <span>জুমা (Jummah)</span></div>
+                    <input type="time" id="time-jummah" class="prayer-time-input">
+                </div>
+
+                <button class="submit-btn btn-prayer" onclick="savePrayerTimes()" data-i18n="btnSavePrayer">💾 নামাজের সময়সূচী সেভ করুন</button>
+            </div>
+
+            <!-- ৩০ পারা কোরআন (বাংলা অর্থসহ), দোয়া ও হাদিস সেকশন -->
+            <div class="card">
+                <div class="card-title" style="color:var(--prayer);">
+                    <span>📖 আল-কোরআন (বাংলা অনুবাদসহ), দোয়া ও হাদিস</span>
+                </div>
+
+                <div class="islamic-subtabs">
+                    <button class="islamic-subbtn active" id="isub-quran" onclick="switchIslamicSubtab('quran')">📖 ৩০ পারা কোরআন</button>
+                    <button class="islamic-subbtn" id="isub-dua" onclick="switchIslamicSubtab('dua')">🤲 প্রতিদিনের দোয়া</button>
+                    <button class="islamic-subbtn" id="isub-hadith" onclick="switchIslamicSubtab('hadith')">📜 সহিহ হাদিস</button>
+                </div>
+
+                <!-- সাব-ট্যাব ১: ৩০ পারা কোরআন (বাংলা অনুবাদসহ) -->
+                <div id="islamic-sec-quran">
+                    <p style="font-size:11.5px; opacity:0.85; margin-bottom:8px;">যেকোনো পারায় ট্যাপ করলে সরাসরি <strong>আরবি ও বাংলা অর্থসহ (Bengali Translation)</strong> পূর্ণাঙ্গ পারাটি খুলে যাবে:</p>
+                    <div class="para-grid" id="quran-para-grid"></div>
+                </div>
+
+                <!-- সাব-ট্যাব ২: প্রতিদিনের গুরুত্বপূর্ণ দোয়া -->
+                <div id="islamic-sec-dua" class="hidden">
+                    <div id="daily-dua-list"></div>
+                </div>
+
+                <!-- সাব-ট্যাব ৩: নির্বাচিত সহিহ হাদিস -->
+                <div id="islamic-sec-hadith" class="hidden">
+                    <div id="daily-hadith-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- প্রোফাইল ও সেটিংস পেজ -->
+    <div id="sec-profile" class="hidden" style="margin-top:14px;">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+                <span style="font-size:16px; font-weight:bold; color:var(--primary);" data-i18n="profileSettingsTitle">👤 প্রোফাইল, ভাষা, মুদ্রা ও সেটিংস</span>
+                <button onclick="switchTab('bazar')" style="background:var(--primary-light); border:1px solid var(--primary); color:var(--primary); padding:6px 13px; border-radius:10px; font-size:12px; font-weight:bold; cursor:pointer;" data-i18n="btnBackDash">← ড্যাশবোর্ড</button>
+            </div>
+
+            <div style="text-align:center; margin-bottom:16px;">
+                <img id="edit-preview-img" src="" style="width:96px; height:96px; border-radius:50%; object-fit:cover; border:3.5px solid var(--primary); background:#eee; box-shadow:0 6px 18px rgba(0,0,0,0.2);">
+                <div id="edit-img-status" class="loading-text hidden">ছবি প্রসেস হচ্ছে...</div>
+            </div>
+
+            <!-- ২০টি ভাষা ও ২০টি মুদ্রা নির্বাচন -->
+            <div class="form-row" style="background:var(--glass-inner); padding:12px; border-radius:14px; border:1px solid var(--border); margin-bottom:12px;">
+                <div>
+                    <label data-i18n="lblLanguage">🌐 ভাষা (২০টি দেশ)</label>
+                    <select id="lang-select" onchange="changeLanguageAndCurrency()">
+                        <option value="bn">🇧🇩 বাংলা (Bengali)</option>
+                        <option value="en">🇺🇸 English (ইংরেজি)</option>
+                        <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+                        <option value="ar">🇸🇦 العربية (Arabic)</option>
+                        <option value="ur">🇵🇰 اردو (Urdu)</option>
+                        <option value="ms">🇲🇾 Bahasa Melayu (Malay)</option>
+                        <option value="ta">🇮🇳 தமிழ் (Tamil)</option>
+                        <option value="id">🇮🇩 Bahasa Indonesia</option>
+                        <option value="tr">🇹🇷 Türkçe (Turkish)</option>
+                        <option value="es">🇪🇸 Español (Spanish)</option>
+                        <option value="fr">🇫🇷 Français (French)</option>
+                        <option value="de">🇩🇪 Deutsch (German)</option>
+                        <option value="it">🇮🇹 Italiano (Italian)</option>
+                        <option value="pt">🇵🇹 Português (Portuguese)</option>
+                        <option value="ru">🇷🇺 Русский (Russian)</option>
+                        <option value="ja">🇯🇵 日本語 (Japanese)</option>
+                        <option value="ko">🇰🇷 한국어 (Korean)</option>
+                        <option value="zh">🇨🇳 中文 (Chinese)</option>
+                        <option value="th">🇹🇭 ไทย (Thai)</option>
+                        <option value="vi">🇻🇳 Tiếng Việt (Vietnamese)</option>
+                    </select>
+                </div>
+                <div>
+                    <label data-i18n="lblCurrency">💱 মুদ্রা (২০টি দেশ)</label>
+                    <select id="currency-select" onchange="changeCurrencyOnly()">
+                        <option value="SAR">🇸🇦 SAR (সৌদি রিয়াল)</option>
+                        <option value="BDT ৳">🇧🇩 BDT ৳ (বাংলাদেশি টাকা)</option>
+                        <option value="USD $">🇺🇸 USD $ (মার্কিন ডলার)</option>
+                        <option value="INR ₹">🇮🇳 INR ₹ (ভারতীয় রুপি)</option>
+                        <option value="AED">🇦🇪 AED (আমিরাত দিরহাম)</option>
+                        <option value="QAR">🇶🇦 QAR (কাতারি রিয়াল)</option>
+                        <option value="KWD">🇰🇼 KWD (কুয়েতি দিনার)</option>
+                        <option value="OMR">🇴🇲 OMR (ওমানি রিয়াল)</option>
+                        <option value="BHD">🇧🇭 BHD (বাহরাইন দিনার)</option>
+                        <option value="EUR €">🇪🇺 EUR € (ইউরো)</option>
+                        <option value="GBP £">🇬🇧 GBP £ (ব্রিটিশ পাউন্ড)</option>
+                        <option value="MYR">🇲🇾 MYR (মালয়েশিয়ান রিঙ্গিত)</option>
+                        <option value="SGD">🇸🇬 SGD (সিঙ্গাপুর ডলার)</option>
+                        <option value="IDR">🇮🇩 IDR (ইন্দোনেশিয়ান রুপিয়া)</option>
+                        <option value="TRY">🇹🇷 TRY (তুর্কি লিরা)</option>
+                        <option value="JPY ¥">🇯🇵 JPY ¥ (জাপানিজ ইয়েন)</option>
+                        <option value="KRW ₩">🇰🇷 KRW ₩ (কোরিয়ান ওন)</option>
+                        <option value="CNY ¥">🇨🇳 CNY ¥ (চাইনিজ ইউয়ান)</option>
+                        <option value="THB ฿">🇹🇭 THB ฿ (থাই বাত)</option>
+                        <option value="VND ₫">🇻🇳 VND ₫ (ভিয়েতনামিজ ডং)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- ডার্ক গ্লসি ও লাইট গ্লসি থিম সুইচ -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding:13px; border:1px solid var(--border); border-radius:14px; background:var(--glass-inner);">
+                <div>
+                    <h4 style="font-size:14px;" data-i18n="darkModeTitle">🌙 ডার্ক গ্লসি মোড (Dark Glossy)</h4>
+                    <p style="font-size:11.5px; opacity:0.78;">অ্যাপের গ্লসি থিম ডার্ক বা লাইট করুন</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- হেডার / নামের বর্ডারে কাস্টম ব্যাকগ্রাউন্ড ছবি (জুম ও পজিশন সুবিধাসহ) -->
+            <div style="padding:13px; border:1px solid var(--border); border-radius:14px; background:var(--glass-inner); margin-bottom:14px;">
+                <label data-i18n="lblHeaderBg">🖼️ ওপরের নামের বর্ডারে ব্যাকগ্রাউন্ড ছবি দিন (জুম ও পজিশন করা যাবে)</label>
+                <input type="file" id="header-bg-file" accept="image/*" onchange="openBgCropper(event)" style="margin-top:5px;">
+                <div id="header-bg-status" class="loading-text hidden">ব্যাকগ্রাউন্ড ছবি প্রসেস হচ্ছে...</div>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button type="button" onclick="reopenBgCropper()" style="background:var(--primary-light); color:var(--primary); border:1px solid var(--primary); padding:5px 11px; border-radius:8px; font-size:11px; font-weight:bold; cursor:pointer;">🔍 জুম / পজিশন এডিট</button>
+                    <button type="button" onclick="removeHeaderBg()" style="background:rgba(254, 226, 226, 0.85); color:var(--danger); border:1px solid #fca5a5; padding:5px 11px; border-radius:8px; font-size:11px; font-weight:bold; cursor:pointer;">🗑️ ছবি মুছুন</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>প্রোফাইল ছবি পরিবর্তন করুন (জুম/পজিশন ঠিক করা যাবে)</label>
+                <input type="file" id="edit-img-file" accept="image/*" onchange="openImageCropper(event, 'edit')">
+            </div>
+            <div class="form-group">
+                <label>পুরো নাম</label>
+                <input type="text" id="edit-name">
+            </div>
+            <div class="form-group">
+                <label>ঠিকানা / ডিটেইলস</label>
+                <input type="text" id="edit-details">
+            </div>
+            <div class="form-row">
+                <div>
+                    <label>ইউজারনেম</label>
+                    <input type="text" id="edit-user">
+                </div>
+                <div>
+                    <label>৪ ডিজিটের রিকভারি পিন *</label>
+                    <input type="text" inputmode="numeric" maxlength="4" id="edit-pin" placeholder="যেমন: 1234" oninput="cleanNumberInput(this)">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>নতুন পাসওয়ার্ড (পরিবর্তন করতে চাইলে লিখুন)</label>
+                <input type="password" id="edit-pass" placeholder="আগের পাসওয়ার্ড রাখতে খালি রাখুন">
+            </div>
+            <button class="submit-btn" onclick="updateProfile()" data-i18n="btnSaveProf">💾 প্রোফাইল ও সেটিংস সেভ করুন</button>
+            
+            <button onclick="logoutApp()" style="width:100%; margin-top:14px; background:rgba(254, 226, 226, 0.85); border:1px solid #fca5a5; padding:13px; border-radius:12px; color:var(--danger); font-weight:bold; font-size:14px; cursor:pointer;" data-i18n="btnLogout">🚪 লগআউট করুন</button>
+        </div>
+    </div>
+</div>
+
+<!-- পেমেন্ট মেথড পপ-আপ মোডাল -->
+<div id="payment-modal" class="modal-overlay hidden" onclick="closeModalOnBg(event)">
+    <div class="modal-box">
+        <h3 id="modal-cust-name" style="font-size:17px; margin-bottom:5px;"></h3>
+        <p style="font-size:13px; opacity:0.8; margin-bottom:14px;" id="modal-bill-info"></p>
+        <label>পেমেন্টের মাধ্যম নির্বাচন করুন:</label>
+        <div class="method-grid">
+            <div class="method-btn" onclick="selectMethod(this, 'বিকাশ')">📱 বিকাশ</div>
+            <div class="method-btn" onclick="selectMethod(this, 'নগদ')">💳 নগদ</div>
+            <div class="method-btn" onclick="selectMethod(this, 'রকেট')">🚀 রকেট</div>
+            <div class="method-btn" onclick="selectMethod(this, 'উপায়')">📲 উপায়</div>
+            <div class="method-btn" style="grid-column: span 2;" onclick="selectMethod(this, 'ক্যাশ (নগদ টাকা)')">💵 ক্যাশ (নগদ টাকা)</div>
+        </div>
+        <button class="submit-btn" onclick="confirmPayment()">✅ পেমেন্ট সম্পন্ন করুন</button>
+        <button onclick="closeModal()" style="width:100%; margin-top:10px; background:none; border:none; color:var(--text); opacity:0.7; font-size:13px; cursor:pointer;">বন্ধ করুন</button>
+    </div>
+</div>
+
+<script>
+    const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f766e'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>";
+
+    const langToCurrencyMap = {
+        bn: "BDT ৳", en: "USD $", hi: "INR ₹", ar: "SAR", ur: "SAR",
+        ms: "MYR", ta: "INR ₹", id: "IDR", tr: "TRY", es: "EUR €",
+        fr: "EUR €", de: "EUR €", it: "EUR €", pt: "EUR €", ru: "USD $",
+        ja: "JPY ¥", ko: "KRW ₩", zh: "CNY ¥", th: "THB ฿", vi: "VND ₫"
+    };
+
+    const translations = {
+        bn: {
+            drawerTitle: "📊 সম্পূর্ণ হিসাব ও প্রোফাইল",
+            editProfileLink: "👤 প্রোফাইল, ভাষা ও মুদ্রা →",
+            tapCardHint: "হিসাব দেখতে কার্ডে ট্যাপ করুন",
+            bazarBalTitle: "🛒 বাজার ব্যালেন্স",
+            ispBalTitle: "🌐 ইন্টারনেট ব্যালেন্স",
+            homeSentTitle: "🏠 বাড়িতে পাঠানো টাকা",
+            homeSentSub: "পরিবার ও বাড়ির জন্য প্রেরিত মোট",
+            familyExpTitle: "👨‍👩‍👧‍👦 বউ-বাচ্চা ও পরিবার খরচ",
+            totalFamilyExp: "সর্বমোট পারিবারিক ব্যয়",
+            personalExpTitle: "👤 আমার নিজের খরচ",
+            personalExpSub: "খাওয়া-দাওয়া, কেনাকাটা ও ব্যক্তিগত ব্যয়",
+            prayerTimesTitle: "🕌 নামাজ, কোরআন ও হাদিস",
+            prayerSub: "৫ ওয়াক্ত নামাজ, ৩০ পারা কোরআন (বাংলা অর্থসহ), দোয়া ও হাদিস",
+            totalJoma: "মোট জমা", bazarCost: "বাজার খরচ", expense: "খরচ",
+            collected: "আদায় হয়েছে", dueRemaining: "বকেয়া বাকি", total: "মোট",
+            tabBazar: "বাজার", tabJoma: "জমা", tabIsp: "নেট বিল",
+            tabFamily: "পরিবার", tabPersonal: "নিজের", tabPrayer: "নামাজ",
+            addBazarTitle: "নতুন বাজার যোগ করুন", btnAddBazar: "+ বাজার খরচ যোগ করুন",
+            bazarListTitle: "বাজারের তালিকা", totalBazar: "মোট বাজার",
+            bazarChartTitle: "🛒 বাজার খরচের ভিজ্যুয়াল চার্ট", jomaChartTitle: "💵 সদস্য জমার অনুপাত",
+            addJomaTitle: "সদস্যের জমা যোগ করুন", btnAddJoma: "+ জমা যোগ করুন",
+            memberJomaTitle: "সদস্য অনুযায়ী জমা",
+            bulkBillTitle: "⚡ এক ক্লিকে সবার পরের মাসের বিল",
+            btnBulkBill: "+ বিল যোগ", newCustTitle: "🌐 নতুন কাস্টমার ও নেট বিল",
+            btnAddCust: "+ কাস্টমার যুক্ত করুন", dueCustListTitle: "কাস্টমার বিল তালিকা",
+            familyCardTitle: "🏠 বাড়িতে পাঠানো টাকা ও পরিবার খরচ", btnAddHisab: "+ হিসাব যুক্ত করুন",
+            familyListTitle: "বাড়ি ও পরিবারের হিসাব তালিকা", monthlyBudget: "মাসিক বাজেট",
+            familyChartTitle: "👨‍👩‍👧‍👦 পারিবারিক খরচের অনুপাত", personalChartTitle: "👤 ব্যক্তিগত খরচের বিভাগসমূহ",
+            addPersonalTitle: "🍔 নিজের খাওয়া-দাওয়া ও কেনাকাটা যোগ করুন", btnAddPersonal: "+ নিজের খরচ যোগ করুন",
+            personalListTitle: "আমার খরচের তালিকা", waqtListTitle: "ওয়াক্ত ও জামাতের সময়",
+            btnSavePrayer: "💾 নামাজের সময়সূচী সেভ করুন", profileSettingsTitle: "👤 প্রোফাইল, ভাষা, মুদ্রা ও সেটিংস",
+            btnBackDash: "← ড্যাশবোর্ড", lblLanguage: "🌐 ভাষা (২০টি দেশ)", lblCurrency: "💱 মুদ্রা (২০টি দেশ)",
+            darkModeTitle: "🌙 ডার্ক গ্লসি মোড (Dark Glossy)", lblHeaderBg: "🖼️ ওপরের নামের বর্ডারে ব্যাকগ্রাউন্ড ছবি দিন (জুম/পজিশনসহ)",
+            btnSaveProf: "💾 প্রোফাইল ও সেটিংস সেভ করুন", btnLogout: "🚪 লগআউট করুন"
+        },
+        en: {
+            drawerTitle: "📊 All Accounts & Profile",
+            editProfileLink: "👤 Profile, Language & Currency →",
+            tapCardHint: "Tap a card to view details",
+            bazarBalTitle: "🛒 Bazar Balance",
+            ispBalTitle: "🌐 Internet Balance",
+            homeSentTitle: "🏠 Money Sent Home",
+            homeSentSub: "Total sent for home & family",
+            familyExpTitle: "👨‍👩‍👧‍👦 Wife, Kids & Family",
+            totalFamilyExp: "Total Family Expense",
+            personalExpTitle: "👤 My Personal Expense",
+            personalExpSub: "Food, shopping & personal spending",
+            prayerTimesTitle: "🕌 Prayer, Quran & Hadith",
+            prayerSub: "5 daily prayers, 30 Para Quran (with Bengali), Dua & Hadith",
+            totalJoma: "Total Deposit", bazarCost: "Bazar Cost", expense: "Expense",
+            collected: "Collected", dueRemaining: "Due Left", total: "Total",
+            tabBazar: "Bazar", tabJoma: "Deposit", tabIsp: "Net Bill",
+            tabFamily: "Family", tabPersonal: "Personal", tabPrayer: "Prayer",
+            addBazarTitle: "Add New Bazar Expense", btnAddBazar: "+ Add Bazar Expense",
+            bazarListTitle: "Bazar Expense List", totalBazar: "Total Bazar",
+            bazarChartTitle: "🛒 Bazar Expense Visual Chart", jomaChartTitle: "💵 Member Deposit Ratio",
+            addJomaTitle: "Add Member Deposit", btnAddJoma: "+ Add Deposit",
+            memberJomaTitle: "Deposits by Member",
+            bulkBillTitle: "⚡ Generate Next Month Bills (1-Click)",
+            btnBulkBill: "+ Add Bills", newCustTitle: "🌐 New Customer & Net Bill",
+            btnAddCust: "+ Add Customer", dueCustListTitle: "Customer Bills List",
+            familyCardTitle: "🏠 Money Sent Home & Family Expense", btnAddHisab: "+ Add Record",
+            familyListTitle: "Home & Family Records", monthlyBudget: "Monthly Budget",
+            familyChartTitle: "👨‍👩‍👧‍👦 Family Expense Ratio", personalChartTitle: "👤 Personal Expense Categories",
+            addPersonalTitle: "🍔 Add Personal Food & Shopping", btnAddPersonal: "+ Add Personal Expense",
+            personalListTitle: "My Personal Expense List", waqtListTitle: "Daily Prayer Schedule",
+            btnSavePrayer: "💾 Save Prayer Times", profileSettingsTitle: "👤 Profile, Language & Settings",
+            btnBackDash: "← Dashboard", lblLanguage: "🌐 Language (20 Countries)", lblCurrency: "💱 Currency (20 Countries)",
+            darkModeTitle: "🌙 Dark Glossy Mode", lblHeaderBg: "🖼️ Set Header Banner Background (Zoomable)",
+            btnSaveProf: "💾 Save Profile & Settings", btnLogout: "🚪 Logout"
+        }
+    };
+
+    // ৩০ পারা কোরআন ডাটা (বাংলা অনুবাদসহ লিংক)
+    const quranParas = [
+        { num: 1, bn: "১ম পারা", ar: "آلم (আলিফ-লাম-মীম)" },
+        { num: 2, bn: "২য় পারা", ar: "سَيَقُولُ (সাইয়াক্বূলু)" },
+        { num: 3, bn: "৩য় পারা", ar: "تِلْكَ الرُّسُلُ (তিলকার রুসুলু)" },
+        { num: 4, bn: "৪র্থ পারা", ar: "لَنْ تَنَالُوا (লান তানালু)" },
+        { num: 5, bn: "৫ম পারা", ar: "وَالْمُحْصَنَاتُ (ওয়াল মুহসানাতু)" },
+        { num: 6, bn: "৬ষ্ঠ পারা", ar: "لَا يُحِبُّ اللَّهُ (লা ইউহিব্বুল্লাহু)" },
+        { num: 7, bn: "৭ম পারা", ar: "وَإِذَا سَمِعُوا (ওয়া ইযা সামিউ)" },
+        { num: 8, bn: "৮ম পারা", ar: "وَلَوْ أَنَّنَا (ওয়া লাউ আন্নানা)" },
+        { num: 9, bn: "৯ম পারা", ar: "قَالَ الْمَلَأُ (ক্বালাল মালাউ)" },
+        { num: 10, bn: "১০ম পারা", ar: "وَاعْلَمُوا (ওয়া'লামূ)" },
+        { num: 11, bn: "১১তম পারা", ar: "يَعْتَذِرُونَ (ইয়া'তাযিরূনা)" },
+        { num: 12, bn: "১২তম পারা", ar: "وَمَا مِنْ دَابَّةٍ (ওয়া মা মিন দাব্বাতিন)" },
+        { num: 13, bn: "১৩তম পারা", ar: "وَمَا أُبَرِّئُ (ওয়া মা উবাররিউ)" },
+        { num: 14, bn: "১৪তম পারা", ar: "رُبَمَا (রুবামা)" },
+        { num: 15, bn: "১৫তম পারা", ar: "سُبْحَانَ الَّذِي (সুবহানাল্লাযী)" },
+        { num: 16, bn: "১৬তম পারা", ar: "قَالَ أَلَمْ (ক্বালা আলাম)" },
+        { num: 17, bn: "১৭তম পারা", ar: "اقْتَرَبَ (ইক্বতারাবা)" },
+        { num: 18, bn: "১৮তম পারা", ar: "قَدْ أَفْلَحَ (ক্বাদ আফলাহা)" },
+        { num: 19, bn: "১৯তম পারা", ar: "وَقَالَ الَّذِينَ (ওয়া ক্বালাল্লাযীনা)" },
+        { num: 20, bn: "২০তম পারা", ar: "أَمَّنْ خَلَقَ (আম্মান খালাক্বা)" },
+        { num: 21, bn: "২১তম পারা", ar: "اتْلُ مَا أُوحِيَ (উতলু মা ঊহিয়া)" },
+        { num: 22, bn: "২২তম পারা", ar: "وَمَنْ يَقْنُتْ (ওয়া মান ইয়াক্বনুত)" },
+        { num: 23, bn: "২৩তম পারা", ar: "وَمَا لِيَ (ওয়া মালিয়া)" },
+        { num: 24, bn: "২৪তম পারা", ar: "فَمَنْ أَظْلَمُ (ফামান আযলামু)" },
+        { num: 25, bn: "২৫তম পারা", ar: "إِلَيْهِ يُرَدُّ (ইলাইহি ইউরাদ্দু)" },
+        { num: 26, bn: "২৬তম পারা", ar: "حم (হা-মীম)" },
+        { num: 27, bn: "২৭তম পারা", ar: "قَالَ فَمَا خَطْبُكُمْ (ক্বালা ফামা খাতবুকুম)" },
+        { num: 28, bn: "২৮তম পারা", ar: "قَدْ سَمِعَ اللَّهُ (ক্বাদ সামিআল্লাহু)" },
+        { num: 29, bn: "২৯তম পারা", ar: "تَبَارَكَ الَّذِي (তাবারাকাল্লাযী)" },
+        { num: 30, bn: "৩০তম পারা", ar: "عَمَّ يَتَسَاءَلُونَ (আম্মা ইয়াতাসাআলূন)" }
+    ];
+
+    // প্রতিদিনের গুরুত্বপূর্ণ দোয়া
+    const dailyDuas = [
+        {
+            title: "১. ঘুম থেকে জাগার দোয়া",
+            arabic: "اَلْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+            pron: "আলহামদুলিল্লাহিল্লাযী আহইয়ানা বা'দা মা আমাতানা ওয়া ইলাইহিন নুশূর।",
+            meaning: "সমস্ত প্রশংসা আল্লাহর জন্য, যিনি আমাদেরকে মৃত্যুর (নিদ্রার) পর জীবিত করলেন এবং তাঁরই দিকে আমাদের পুনরুত্থান।"
+        },
+        {
+            title: "২. ঘর থেকে বের হওয়ার দোয়া",
+            arabic: "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+            pron: "বিসমিল্লাহি তাওয়াক্কালতু আলাল্লাহি, ওয়া লা হাওলা ওয়া লা কুওয়াতা ইল্লা বিল্লাহ।",
+            meaning: "আল্লাহর নামে (বের হচ্ছি), আল্লাহর ওপর ভরসা করলাম। আর আল্লাহর সাহায্য ছাড়া কোনো উপায় ও শক্তি নেই।"
+        },
+        {
+            title: "৩. রিজিক বৃদ্ধি ও ঋণ মুক্তির দোয়া",
+            arabic: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+            pron: "আল্লাহুম্মাকফিনী বিহালালিকা আন হারামিকা, ওয়া আগনিনী বিফাদলিকা আম্মান সিওয়াক।",
+            meaning: "হে আল্লাহ! আমাকে তোমার হালাল রিজিক দ্বারা হারাম থেকে রক্ষা করো এবং তোমার অনুগ্রহে অন্যের মুখাপেক্ষী হওয়া থেকে অভাবমুক্ত করো।"
+        },
+        {
+            title: "৪. পিতা-মাতার জন্য দোয়া",
+            arabic: "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
+            pron: "রাব্বির হামহুমা কামা রাব্বাইয়ানী সাগীরা।",
+            meaning: "হে আমার প্রতিপালক! তাদের উভয়ের প্রতি রহম করো, যেভাবে তারা আমাকে শৈশবে লালন-পালন করেছেন।"
+        },
+        {
+            title: "৫. দুনিয়া ও আখিরাতের কল্যাণের দোয়া",
+            arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+            pron: "রাব্বানা আতিনা ফিদ-দুনইয়া হাসানাতাও ওয়া ফিল আখিরাতি হাসানাতাও ওয়া ক্বিনা আযাবান নার।",
+            meaning: "হে আমাদের প্রতিপালক! আমাদেরকে দুনিয়াতে কল্যাণ দান করো এবং আখিরাতেও কল্যাণ দান করো এবং আমাদেরকে জাহান্নামের আযাব থেকে রক্ষা করো।"
+        }
+    ];
+
+    // নির্বাচিত সহিহ হাদিস
+    const dailyHadiths = [
+        {
+            ref: "সহিহ বুখারি ও মুসলিম",
+            text: "রাসূলুল্লাহ (সা.) বলেছেন: “সমস্ত কাজ নিয়তের ওপর নির্ভরশীল। আর প্রত্যেক ব্যক্তি তাই পাবে, যা সে নিয়ত করবে।”"
+        },
+        {
+            ref: "সহিহ মুসলিম",
+            text: "রাসূলুল্লাহ (সা.) বলেছেন: “পবিত্রতা ঈমানের অর্ধেক। আর ‘আলহামদুলিল্লাহ’ মীযানের পাল্লাকে পূর্ণ করে দেয়।”"
+        },
+        {
+            ref: "সহিহ বুখারি",
+            text: "রাসূলুল্লাহ (সা.) বলেছেন: “তোমাদের মধ্যে সর্বোত্তম ওই ব্যক্তি, যে নিজে কোরআন শেখে এবং অন্যকে শেখায়।”"
+        },
+        {
+            ref: "সহিহ বুখারি ও মুসলিম",
+            text: "রাসূলুল্লাহ (সা.) বলেছেন: “প্রকৃত মুসলমান সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলমান নিরাপদ থাকে।”"
+        },
+        {
+            ref: "তিরমিযি",
+            text: "রাসূলুল্লাহ (সা.) বলেছেন: “তুমি যেখানেই থাকো আল্লাহকে ভয় করো, মন্দ কাজের পরপরই ভালো কাজ করো, তাহলে তা মন্দকে মুছে দেবে এবং মানুষের সাথে উত্তম আচরণ করো।”"
+        }
+    ];
+
+    let bazarList = JSON.parse(localStorage.getItem('bazar_pro_v8')) || [];
+    let jomaList = JSON.parse(localStorage.getItem('joma_pro_v8')) || [];
+    let ispList = JSON.parse(localStorage.getItem('isp_pro_v8')) || [];
+    let familyList = JSON.parse(localStorage.getItem('family_pro_v8')) || [];
+    let personalList = JSON.parse(localStorage.getItem('personal_pro_v8')) || [];
+    let personalBudget = parseFloat(localStorage.getItem('personal_budget_v8')) || 0;
+    let userProfile = JSON.parse(localStorage.getItem('user_profile_pro_v8')) || null;
+    let isDarkMode = JSON.parse(localStorage.getItem('dark_mode_v8')) || false;
+    let currentLang = localStorage.getItem('app_lang_v8') || 'bn';
+    let currentCurrency = localStorage.getItem('app_curr_v8') || 'SAR';
+    let headerBgImg = localStorage.getItem('header_bg_v8') || '';
+    let headerBgRaw = localStorage.getItem('header_bg_raw_v8') || headerBgImg;
+    let prayerTimes = JSON.parse(localStorage.getItem('prayer_times_v8')) || {
+        city: 'আল-খারজ / রিয়াদ',
+        fajr: '05:05', dhuhr: '11:50', asr: '14:55', maghrib: '17:12', isha: '18:42', jummah: '11:50'
+    };
+
+    let setupProcessedImg = defaultAvatar;
+    let editProcessedImg = "";
+    let activeCustId = null;
+    let activeDetailsCustId = null;
+    let selectedMethod = '';
+
+    // Cropper states
+    let cropMode = 'edit';
+    let rawCropImgObj = null;
+    let rawBgImgObj = null;
+
+    let chartBazarInstance = null;
+    let chartJomaInstance = null;
+    let chartFamilyInstance = null;
+    let chartPersonalInstance = null;
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('bazar-date').value = todayStr;
+    document.getElementById('joma-date').value = todayStr;
+    document.getElementById('fam-date').value = todayStr;
+    document.getElementById('pers-date').value = todayStr;
+    document.getElementById('setup-preview-img').src = defaultAvatar;
+    if (personalBudget > 0) document.getElementById('pers-budget-input').value = personalBudget;
+
+    // Dual Live Digital Clock (Local Time + Bangladesh Time)
+    function updateLiveClock() {
+        const now = new Date();
+        const localTimeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        const bdTimeStr = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+        const clockEl = document.getElementById('live-clock-time');
+        const bdClockEl = document.getElementById('live-clock-bd');
+        const dateEl = document.getElementById('live-clock-date');
+        const prayerClockEl = document.getElementById('prayer-tab-clock');
+
+        if (clockEl) clockEl.innerText = localTimeStr;
+        if (bdClockEl) bdClockEl.innerText = '🇧🇩 ' + bdTimeStr;
+        if (dateEl) dateEl.innerText = dateStr;
+        if (prayerClockEl) prayerClockEl.innerText = bdTimeStr;
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    // Render Quran (with Bengali Translation), Dua & Hadith Hub
+    function renderIslamicHub() {
+        const paraGrid = document.getElementById('quran-para-grid');
+        if (paraGrid) {
+            paraGrid.innerHTML = quranParas.map(p => `
+                <a class="para-card" href="https://quran.com/bn/juz/${p.num}" target="_blank" rel="noopener">
+                    <div class="para-num">📖 ${p.bn}</div>
+                    <div class="para-name">${p.ar}</div>
+                    <span style="font-size:9px; color:var(--primary); font-weight:bold; margin-top:3px;">বাংলা অর্থসহ ↗</span>
+                </a>
+            `).join('');
+        }
+
+        const duaListEl = document.getElementById('daily-dua-list');
+        if (duaListEl) {
+            duaListEl.innerHTML = dailyDuas.map(d => `
+                <div class="islamic-item">
+                    <h4 style="font-size:13.5px; color:var(--prayer);">${d.title}</h4>
+                    <div class="arabic-text">${d.arabic}</div>
+                    <div class="pronunciation-text"><strong>উচ্চারণ:</strong> ${d.pron}</div>
+                    <div class="meaning-text"><strong>অর্থ:</strong> ${d.meaning}</div>
+                </div>
+            `).join('');
+        }
+
+        const hadithListEl = document.getElementById('daily-hadith-list');
+        if (hadithListEl) {
+            hadithListEl.innerHTML = dailyHadiths.map((h, i) => `
+                <div class="islamic-item">
+                    <div style="font-size:11.5px; font-weight:800; color:var(--prayer); margin-bottom:4px;">📜 হাদিস #${i + 1} (${h.ref})</div>
+                    <div class="meaning-text">${h.text}</div>
+                </div>
+            `).join('');
+        }
+    }
+
+    function switchIslamicSubtab(sub) {
+        ['quran', 'dua', 'hadith'].forEach(k => {
+            document.getElementById('isub-' + k).classList.remove('active');
+            document.getElementById('islamic-sec-' + k).classList.add('hidden');
+        });
+        document.getElementById('isub-' + sub).classList.add('active');
+        document.getElementById('islamic-sec-' + sub).classList.remove('hidden');
+    }
+
+    // Interactive Profile Photo Zoom & Pan Cropper
+    async function openImageCropper(event, mode) {
+        const file = event.target.files[0];
+        if (!file) return;
+        cropMode = mode;
+        const statusEl = document.getElementById(mode === 'setup' ? 'setup-img-status' : 'edit-img-status');
+        statusEl.classList.remove('hidden');
+
+        try {
+            let fileToProcess = file;
+            const fileName = file.name.toLowerCase();
+            if ((fileName.endsWith('.heic') || fileName.endsWith('.heif') || file.type === 'image/heic' || file.type === 'image/heif') && typeof heic2any !== 'undefined') {
+                const convertedBlob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+                fileToProcess = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    rawCropImgObj = img;
+                    document.getElementById('crop-target-img').src = e.target.result;
+                    document.getElementById('crop-zoom').value = 1;
+                    document.getElementById('crop-x').value = 0;
+                    document.getElementById('crop-y').value = 0;
+                    updateCropPreview();
+                    statusEl.classList.add('hidden');
+                    document.getElementById('crop-modal').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(fileToProcess);
+        } catch (err) {
+            statusEl.classList.add('hidden');
+            alert('ছবি লোড করতে সমস্যা হয়েছে, অন্য ছবি চেষ্টা করুন।');
+        }
+    }
+
+    function updateCropPreview() {
+        if (!rawCropImgObj) return;
+        const zoom = parseFloat(document.getElementById('crop-zoom').value);
+        const offsetX = parseFloat(document.getElementById('crop-x').value);
+        const offsetY = parseFloat(document.getElementById('crop-y').value);
+        document.getElementById('zoom-val-lbl').innerText = Math.round(zoom * 100) + '%';
+
+        const previewImg = document.getElementById('crop-target-img');
+        const boxSize = 140;
+        const ratio = Math.max(boxSize / rawCropImgObj.width, boxSize / rawCropImgObj.height);
+        previewImg.style.width = (rawCropImgObj.width * ratio) + 'px';
+        previewImg.style.height = (rawCropImgObj.height * ratio) + 'px';
+        previewImg.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${zoom})`;
+    }
+
+    function applyCroppedImage() {
+        if (!rawCropImgObj) return;
+        const zoom = parseFloat(document.getElementById('crop-zoom').value);
+        const offsetX = parseFloat(document.getElementById('crop-x').value);
+        const offsetY = parseFloat(document.getElementById('crop-y').value);
+
+        const outSize = 320;
+        const scaleFactor = outSize / 140;
+        const canvas = document.createElement('canvas');
+        canvas.width = outSize;
+        canvas.height = outSize;
+        const ctx = canvas.getContext('2d');
+
+        const ratio = Math.max(outSize / rawCropImgObj.width, outSize / rawCropImgObj.height);
+        const drawW = rawCropImgObj.width * ratio * zoom;
+        const drawH = rawCropImgObj.height * ratio * zoom;
+        const drawX = (outSize - drawW) / 2 + (offsetX * scaleFactor);
+        const drawY = (outSize - drawH) / 2 + (offsetY * scaleFactor);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, outSize, outSize);
+        ctx.drawImage(rawCropImgObj, drawX, drawY, drawW, drawH);
+
+        const finalDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        const previewEl = document.getElementById(cropMode === 'setup' ? 'setup-preview-img' : 'edit-preview-img');
+        previewEl.src = finalDataUrl;
+        if (cropMode === 'setup') setupProcessedImg = finalDataUrl;
+        else editProcessedImg = finalDataUrl;
+
+        closeCropModal();
+    }
+
+    function closeCropModal() { document.getElementById('crop-modal').classList.add('hidden'); }
+
+    // Interactive Header Background Zoom & Pan Cropper
+    async function openBgCropper(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const statusEl = document.getElementById('header-bg-status');
+        statusEl.classList.remove('hidden');
+
+        try {
+            let fileToProcess = file;
+            const fileName = file.name.toLowerCase();
+            if ((fileName.endsWith('.heic') || fileName.endsWith('.heif') || file.type === 'image/heic' || file.type === 'image/heif') && typeof heic2any !== 'undefined') {
+                const convertedBlob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+                fileToProcess = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                headerBgRaw = e.target.result;
+                localStorage.setItem('header_bg_raw_v8', headerBgRaw);
+                launchBgCropModal(headerBgRaw);
+                statusEl.classList.add('hidden');
+            };
+            reader.readAsDataURL(fileToProcess);
+        } catch (err) {
+            statusEl.classList.add('hidden');
+            alert('ছবি লোড করতে সমস্যা হয়েছে।');
+        }
+    }
+
+    function reopenBgCropper() {
+        const src = headerBgRaw || headerBgImg;
+        if (!src) return alert('আগে একটি ব্যাকগ্রাউন্ড ছবি নির্বাচন করুন।');
+        launchBgCropModal(src);
+    }
+
+    function launchBgCropModal(dataUrl) {
+        const img = new Image();
+        img.onload = function() {
+            rawBgImgObj = img;
+            document.getElementById('bg-crop-target-img').src = dataUrl;
+            document.getElementById('bg-crop-zoom').value = 1;
+            document.getElementById('bg-crop-x').value = 0;
+            document.getElementById('bg-crop-y').value = 0;
+            updateBgCropPreview();
+            document.getElementById('bg-crop-modal').classList.remove('hidden');
+        };
+        img.src = dataUrl;
+    }
+
+    function updateBgCropPreview() {
+        if (!rawBgImgObj) return;
+        const zoom = parseFloat(document.getElementById('bg-crop-zoom').value);
+        const offsetX = parseFloat(document.getElementById('bg-crop-x').value);
+        const offsetY = parseFloat(document.getElementById('bg-crop-y').value);
+        document.getElementById('bg-zoom-val-lbl').innerText = Math.round(zoom * 100) + '%';
+
+        const previewImg = document.getElementById('bg-crop-target-img');
+        const boxW = 360, boxH = 82;
+        const ratio = Math.max(boxW / rawBgImgObj.width, boxH / rawBgImgObj.height);
+        previewImg.style.width = (rawBgImgObj.width * ratio) + 'px';
+        previewImg.style.height = (rawBgImgObj.height * ratio) + 'px';
+        previewImg.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${zoom})`;
+    }
+
+    function applyCroppedHeaderBg() {
+        if (!rawBgImgObj) return;
+        const zoom = parseFloat(document.getElementById('bg-crop-zoom').value);
+        const offsetX = parseFloat(document.getElementById('bg-crop-x').value);
+        const offsetY = parseFloat(document.getElementById('bg-crop-y').value);
+
+        const outW = 900, outH = 205;
+        const scaleFactor = outW / 360;
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+
+        const ratio = Math.max(outW / rawBgImgObj.width, outH / rawBgImgObj.height);
+        const drawW = rawBgImgObj.width * ratio * zoom;
+        const drawH = rawBgImgObj.height * ratio * zoom;
+        const drawX = (outW - drawW) / 2 + (offsetX * scaleFactor);
+        const drawY = (outH - drawH) / 2 + (offsetY * scaleFactor);
+
+        ctx.fillStyle = '#0f766e';
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.drawImage(rawBgImgObj, drawX, drawY, drawW, drawH);
+
+        headerBgImg = canvas.toDataURL('image/jpeg', 0.88);
+        localStorage.setItem('header_bg_v8', headerBgImg);
+        applyHeaderBg();
+        closeBgCropModal();
+        alert('ব্যাকগ্রাউন্ড ছবি জুম ও পজিশন অনুযায়ী সেভ হয়েছে!');
+    }
+
+    function closeBgCropModal() { document.getElementById('bg-crop-modal').classList.add('hidden'); }
+
+    function applyHeaderBg() {
+        const headerEl = document.getElementById('main-header-banner');
+        const bgLayer = document.getElementById('header-bg-layer');
+        if (headerBgImg) {
+            bgLayer.style.backgroundImage = `url('${headerBgImg}')`;
+            bgLayer.style.backgroundSize = 'cover';
+            bgLayer.style.backgroundPosition = 'center';
+            headerEl.classList.add('has-bg');
+        } else {
+            bgLayer.style.backgroundImage = '';
+            headerEl.classList.remove('has-bg');
+        }
+    }
+
+    function removeHeaderBg() {
+        headerBgImg = '';
+        headerBgRaw = '';
+        localStorage.removeItem('header_bg_v8');
+        localStorage.removeItem('header_bg_raw_v8');
+        applyHeaderBg();
+        alert('ব্যাকগ্রাউন্ড ছবি মুছে ফেলা হয়েছে।');
+    }
+
+    // Notifications & PDF
+    function requestNotificationPermission() {
+        if ("Notification" in window && Notification.permission === "default") {
+            Notification.requestPermission();
+        }
+    }
+
+    function sendDueBillNotification(dueCount, totalDueAmount) {
+        if ("Notification" in window && Notification.permission === "granted" && dueCount > 0) {
+            new Notification("🚨 ইন্টারনেট বিল বকেয়া সতর্কতা!", {
+                body: `আপনার ${dueCount} জন কাস্টমারের কাছে মোট ${totalDueAmount} ${currentCurrency} বকেয়া রয়েছে।`,
+                icon: userProfile?.img || defaultAvatar
+            });
+        }
+    }
+
+    function downloadSectionPDF(sectionId, fileNamePrefix) {
+        const element = document.getElementById(sectionId);
+        if (!element) return;
+        const tempClone = element.cloneNode(true);
+        tempClone.style.padding = "20px";
+        tempClone.style.background = "#ffffff";
+        tempClone.style.color = "#000000";
+        tempClone.querySelectorAll('input, select, button, canvas, .chart-container').forEach(el => el.style.display = "none");
+        tempClone.querySelectorAll('.cust-card, .list-item').forEach(card => {
+            card.style.background = "#f8fafc";
+            card.style.border = "1px solid #cbd5e1";
+            card.style.color = "#000000";
+        });
+        html2pdf().set({
+            margin: 10,
+            filename: `${fileNamePrefix}_${todayStr}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(tempClone).save();
+    }
+
+    function generateDynamicColors(count) {
+        const palette = ['#0f766e', '#1d4ed8', '#7e22ce', '#d97706', '#047857', '#e11d48', '#8b5cf6', '#0284c7'];
+        return Array.from({ length: count }, (_, i) => palette[i % palette.length]);
+    }
+
+    function renderVisualCharts() {
+        const isDark = document.body.classList.contains('dark-mode');
+        const textColor = isDark ? '#f8fafc' : '#0f172a';
+        const gridColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
+
+        const bazarCtx = document.getElementById('bazar-chart')?.getContext('2d');
+        if (bazarCtx) {
+            if (chartBazarInstance) chartBazarInstance.destroy();
+            chartBazarInstance = new Chart(bazarCtx, {
+                type: 'line',
+                data: {
+                    labels: bazarList.map(x => x.date).reverse(),
+                    datasets: [{
+                        label: `বাজার খরচ (${currentCurrency})`,
+                        data: bazarList.map(x => x.cost).reverse(),
+                        borderColor: '#0f766e',
+                        backgroundColor: 'rgba(15, 118, 110, 0.22)',
+                        fill: true, tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: textColor } } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                        y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+
+        const jomaCtx = document.getElementById('joma-chart')?.getContext('2d');
+        if (jomaCtx) {
+            if (chartJomaInstance) chartJomaInstance.destroy();
+            const memMap = {};
+            jomaList.forEach(x => memMap[x.name] = (memMap[x.name] || 0) + x.amount);
+            const names = Object.keys(memMap);
+            chartJomaInstance = new Chart(jomaCtx, {
+                type: 'doughnut',
+                data: { labels: names, datasets: [{ data: Object.values(memMap), backgroundColor: generateDynamicColors(names.length) }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor } } } }
+            });
+        }
+
+        const familyCtx = document.getElementById('family-chart')?.getContext('2d');
+        if (familyCtx) {
+            if (chartFamilyInstance) chartFamilyInstance.destroy();
+            const catMap = {};
+            familyList.forEach(x => catMap[x.category] = (catMap[x.category] || 0) + x.amount);
+            chartFamilyInstance = new Chart(familyCtx, {
+                type: 'pie',
+                data: { labels: Object.keys(catMap), datasets: [{ data: Object.values(catMap), backgroundColor: ['#7e22ce', '#3b82f6', '#10b981', '#f59e0b'] }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor } } } }
+            });
+        }
+
+        const personalCtx = document.getElementById('personal-chart')?.getContext('2d');
+        if (personalCtx) {
+            if (chartPersonalInstance) chartPersonalInstance.destroy();
+            const persMap = {};
+            personalList.forEach(x => persMap[x.category] = (persMap[x.category] || 0) + x.amount);
+            chartPersonalInstance = new Chart(personalCtx, {
+                type: 'bar',
+                data: { labels: Object.keys(persMap), datasets: [{ label: `ব্যক্তিগত খরচ (${currentCurrency})`, data: Object.values(persMap), backgroundColor: '#d97706' }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: textColor } } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                        y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+    }
+
+    function cleanNumberInput(el) {
+        const bnToEn = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+        let val = el.value.replace(/[০-৯]/g, m => bnToEn[m]).replace(/[^0-9.]/g, '');
+        const parts = val.split('.');
+        if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join('');
+        el.value = val;
+    }
+
+    function parseCleanAmount(valStr) {
+        if (!valStr) return NaN;
+        return parseFloat(String(valStr).replace(/,/g, '').trim());
+    }
+
+    function applyLanguageAndCurrency() {
+        const dict = translations[currentLang] || translations['bn'];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (dict[key]) el.innerText = dict[key];
+        });
+        document.querySelectorAll('.curr-label').forEach(el => el.innerText = currentCurrency);
+        document.getElementById('lang-select').value = currentLang;
+        document.getElementById('currency-select').value = currentCurrency;
+    }
+
+    function changeLanguageAndCurrency() {
+        currentLang = document.getElementById('lang-select').value;
+        localStorage.setItem('app_lang_v8', currentLang);
+        if (langToCurrencyMap[currentLang]) {
+            currentCurrency = langToCurrencyMap[currentLang];
+            localStorage.setItem('app_curr_v8', currentCurrency);
+        }
+        applyLanguageAndCurrency();
+        renderAll();
+    }
+
+    function changeCurrencyOnly() {
+        currentCurrency = document.getElementById('currency-select').value;
+        localStorage.setItem('app_curr_v8', currentCurrency);
+        applyLanguageAndCurrency();
+        renderAll();
+    }
+
+    function loadPrayerTimesUI() {
+        document.getElementById('prayer-city').value = prayerTimes.city || '';
+        document.getElementById('time-fajr').value = prayerTimes.fajr || '05:05';
+        document.getElementById('time-dhuhr').value = prayerTimes.dhuhr || '11:50';
+        document.getElementById('time-asr').value = prayerTimes.asr || '14:55';
+        document.getElementById('time-maghrib').value = prayerTimes.maghrib || '17:12';
+        document.getElementById('time-isha').value = prayerTimes.isha || '18:42';
+        document.getElementById('time-jummah').value = prayerTimes.jummah || '11:50';
+        highlightNextPrayer();
+    }
+
+    function savePrayerTimes() {
+        prayerTimes = {
+            city: document.getElementById('prayer-city').value.trim(),
+            fajr: document.getElementById('time-fajr').value,
+            dhuhr: document.getElementById('time-dhuhr').value,
+            asr: document.getElementById('time-asr').value,
+            maghrib: document.getElementById('time-maghrib').value,
+            isha: document.getElementById('time-isha').value,
+            jummah: document.getElementById('time-jummah').value
+        };
+        localStorage.setItem('prayer_times_v8', JSON.stringify(prayerTimes));
+        highlightNextPrayer();
+        alert('নামাজের সময়সূচী সফলভাবে সেভ হয়েছে!');
+    }
+
+    function highlightNextPrayer() {
+        const now = new Date();
+        const curMins = now.getHours() * 60 + now.getMinutes();
+        const waqts = [
+            { id: 'fajr', name: 'ফজর', time: prayerTimes.fajr },
+            { id: 'dhuhr', name: 'যোহর', time: prayerTimes.dhuhr },
+            { id: 'asr', name: 'আসর', time: prayerTimes.asr },
+            { id: 'maghrib', name: 'মাগরিব', time: prayerTimes.maghrib },
+            { id: 'isha', name: 'এশা', time: prayerTimes.isha }
+        ];
+        document.querySelectorAll('.prayer-row').forEach(r => r.classList.remove('next-waqt'));
+        let next = waqts[0];
+        for (let w of waqts) {
+            if (!w.time) continue;
+            const [hh, mm] = w.time.split(':').map(Number);
+            if ((hh * 60 + mm) > curMins) { next = w; break; }
+        }
+        const rowEl = document.getElementById('row-' + next.id);
+        if (rowEl) rowEl.classList.add('next-waqt');
+        const drwEl = document.getElementById('drw-next-prayer');
+        if (drwEl) drwEl.innerText = `${next.name} (${next.time})`;
+    }
+
+    function populateBillingMonths() {
+        const monthsBn = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+        const years = ["২০২৬", "২০২৭"];
+        let optionsHtml = "";
+        years.forEach(yr => {
+            monthsBn.forEach(m => {
+                const label = `${m} ${yr}`;
+                const selected = label === "নভেম্বর ২০২৬" ? "selected" : "";
+                optionsHtml += `<option value="${label}" ${selected}>${label}</option>`;
+            });
+        });
+        document.getElementById('isp-month-select').innerHTML = optionsHtml;
+        document.getElementById('bulk-month-select').innerHTML = optionsHtml
+            .replace('value="নভেম্বর ২০২৬" selected', 'value="নভেম্বর ২০২৬"')
+            .replace('value="ডিসেম্বর ২০২৬"', 'value="ডিসেম্বর ২০২৬" selected');
+    }
+    populateBillingMonths();
+
+    function checkAuth() {
+        requestNotificationPermission();
+        if (isDarkMode) {
+            document.body.classList.add('dark-mode');
+            document.getElementById('dark-mode-toggle').checked = true;
+        }
+        if (!userProfile) {
+            document.getElementById('auth-screen').classList.remove('hidden');
+        } else {
+            if (!userProfile.pin) {
+                userProfile.pin = "1234";
+                localStorage.setItem('user_profile_pro_v8', JSON.stringify(userProfile));
+            }
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-profile-img').src = userProfile.img || defaultAvatar;
+            document.getElementById('login-username-display').innerText = userProfile.name;
+            document.getElementById('login-details-display').innerText = userProfile.details || '';
+            document.getElementById('login-user').value = userProfile.user;
+        }
+    }
+
+    function completeSetup() {
+        const name = document.getElementById('setup-name').value.trim();
+        const details = document.getElementById('setup-details').value.trim();
+        const user = document.getElementById('setup-user').value.trim();
+        const pass = document.getElementById('setup-pass').value.trim();
+        const pin = document.getElementById('setup-pin').value.trim();
+
+        if (!name || !user || !pass) return alert('দয়া করে নাম, ইউজারনেম এবং পাসওয়ার্ড পূরণ করুন।');
+        if (pin.length !== 4) return alert('দয়া করে ৪ ডিজিটের একটি রিকভারি পিন দিন (যেমন: 1234)।');
+        
+        userProfile = { name, details, img: setupProcessedImg || defaultAvatar, user, pass, pin };
+        localStorage.setItem('user_profile_pro_v8', JSON.stringify(userProfile));
+        document.getElementById('auth-screen').classList.add('hidden');
+        initApp();
+    }
+
+    function verifyLogin() {
+        const user = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value.trim();
+        if (user !== userProfile.user || pass !== userProfile.pass) {
+            return alert('ভুল ইউজারনেম বা পাসওয়ার্ড!');
+        }
+        document.getElementById('login-screen').classList.add('hidden');
+        initApp();
+    }
+
+    function openForgotModal() {
+        document.getElementById('recover-pin-input').value = '';
+        document.getElementById('recover-new-pass').value = '';
+        document.getElementById('forgot-modal').classList.remove('hidden');
+    }
+    function closeForgotModal() { document.getElementById('forgot-modal').classList.add('hidden'); }
+    function closeForgotOnBg(e) { if (e.target.id === 'forgot-modal') closeForgotModal(); }
+
+    function resetPasswordWithPin() {
+        const enteredPin = document.getElementById('recover-pin-input').value.trim();
+        const newPass = document.getElementById('recover-new-pass').value.trim();
+        if (enteredPin !== (userProfile.pin || "1234")) return alert('ভুল রিকভারি পিন!');
+        if (!newPass) return alert('দয়া করে একটি নতুন পাসওয়ার্ড লিখুন।');
+        userProfile.pass = newPass;
+        localStorage.setItem('user_profile_pro_v8', JSON.stringify(userProfile));
+        closeForgotModal();
+        document.getElementById('login-pass').value = newPass;
+        alert(`সফল! আপনার পাসওয়ার্ড পরিবর্তন হয়েছে।`);
+    }
+
+    function initApp() {
+        document.getElementById('app-content').classList.remove('hidden');
+        document.getElementById('header-prof-img').src = userProfile.img || defaultAvatar;
+        document.getElementById('header-greeting').innerText = userProfile.name;
+        document.getElementById('header-sub-details').innerText = userProfile.details || 'বাজার, নেট বিল, পরিবার ও নামাজ';
+        applyHeaderBg();
+        applyLanguageAndCurrency();
+        loadPrayerTimesUI();
+        renderIslamicHub();
+        switchTab('bazar');
+        checkAndNotifyDueBills();
+    }
+
+    function openDrawer() {
+        document.getElementById('drawer-prof-img').src = userProfile.img || defaultAvatar;
+        document.getElementById('drawer-prof-name').innerText = userProfile.name;
+        document.getElementById('drawer-prof-details').innerText = userProfile.details || 'অ্যাডমিন অ্যাকাউন্ট';
+        highlightNextPrayer();
+        renderAll();
+        document.getElementById('drawer-backdrop').classList.remove('hidden');
+        document.getElementById('side-drawer').classList.remove('hidden');
+    }
+    function closeDrawer() {
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+        document.getElementById('side-drawer').classList.add('hidden');
+    }
+    function navigateFromDrawer(tabName) { closeDrawer(); switchTab(tabName); }
+    function openProfileFromDrawer() { closeDrawer(); switchTab('profile'); }
+
+    function logoutApp() {
+        closeDrawer();
+        if (confirm('আপনি কি লগআউট করতে চান?')) {
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('sec-profile').classList.add('hidden');
+            document.getElementById('edit-pass').value = '';
+            document.getElementById('login-pass').value = '';
+            checkAuth();
+        }
+    }
+
+    function toggleDarkMode() {
+        isDarkMode = document.getElementById('dark-mode-toggle').checked;
+        if (isDarkMode) document.body.classList.add('dark-mode');
+        else document.body.classList.remove('dark-mode');
+        localStorage.setItem('dark_mode_v8', JSON.stringify(isDarkMode));
+        renderVisualCharts();
+    }
+
+    function switchTab(tab) {
+        const dashboardArea = document.getElementById('main-dashboard-area');
+        const profileSec = document.getElementById('sec-profile');
+
+        if (tab === 'profile') {
+            dashboardArea.classList.add('hidden');
+            profileSec.classList.remove('hidden');
+            document.getElementById('edit-name').value = userProfile.name;
+            document.getElementById('edit-details').value = userProfile.details || '';
+            document.getElementById('edit-user').value = userProfile.user;
+            document.getElementById('edit-pin').value = userProfile.pin || '1234';
+            document.getElementById('edit-preview-img').src = userProfile.img || defaultAvatar;
+            editProcessedImg = userProfile.img || defaultAvatar;
+            return;
+        }
+
+        profileSec.classList.add('hidden');
+        dashboardArea.classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'active-family', 'active-personal', 'active-prayer'));
+        ['sec-bazar', 'sec-joma', 'sec-isp', 'sec-family', 'sec-personal', 'sec-prayer'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+        if (tab === 'family') document.getElementById('tab-family').classList.add('active-family');
+        else if (tab === 'personal') document.getElementById('tab-personal').classList.add('active-personal');
+        else if (tab === 'prayer') { document.getElementById('tab-prayer').classList.add('active-prayer'); highlightNextPrayer(); }
+        else document.getElementById('tab-' + tab).classList.add('active');
+
+        document.getElementById('sec-' + tab).classList.remove('hidden');
+        renderAll();
+    }
+
+    function updateProfile() {
+        const name = document.getElementById('edit-name').value.trim();
+        const details = document.getElementById('edit-details').value.trim();
+        const user = document.getElementById('edit-user').value.trim();
+        const pin = document.getElementById('edit-pin').value.trim();
+        const pass = document.getElementById('edit-pass').value.trim();
+
+        if (!name || !user) return alert('নাম এবং ইউজারনেম খালি রাখা যাবে না।');
+        if (pin.length !== 4) return alert('রিকভারি পিন অবশ্যই ৪ ডিজিটের হতে হবে।');
+        
+        userProfile.name = name;
+        userProfile.details = details;
+        userProfile.user = user;
+        userProfile.pin = pin;
+        if (editProcessedImg) userProfile.img = editProcessedImg;
+        if (pass) userProfile.pass = pass;
+
+        localStorage.setItem('user_profile_pro_v8', JSON.stringify(userProfile));
+        document.getElementById('edit-pass').value = '';
+        document.getElementById('header-prof-img').src = userProfile.img || defaultAvatar;
+        document.getElementById('header-greeting').innerText = userProfile.name;
+        document.getElementById('header-sub-details').innerText = userProfile.details || 'বাজার, নেট বিল, পরিবার ও নামাজ';
+        alert('প্রোফাইল ও সেটিংস সফলভাবে আপডেট হয়েছে!');
+    }
+
+    // বাজার ও জমা
+    function fillBazar(val) { document.getElementById('bazar-name').value = val; }
+    function addBazar() {
+        const date = document.getElementById('bazar-date').value;
+        const name = document.getElementById('bazar-name').value.trim();
+        const qty = document.getElementById('bazar-qty').value.trim();
+        const cost = parseCleanAmount(document.getElementById('bazar-cost').value);
+        if (!name || isNaN(cost) || cost <= 0) return alert('বাজারের নাম এবং সঠিক খরচ লিখুন।');
+        bazarList.unshift({id: Date.now(), date, name, qty, cost});
+        saveAll();
+        document.getElementById('bazar-name').value = ''; document.getElementById('bazar-qty').value = ''; document.getElementById('bazar-cost').value = '';
+    }
+    function delBazar(id) { bazarList = bazarList.filter(x => x.id !== id); saveAll(); }
+
+    function addJoma() {
+        const date = document.getElementById('joma-date').value;
+        const name = document.getElementById('joma-name').value.trim();
+        const amount = parseCleanAmount(document.getElementById('joma-amount').value);
+        if (!name || isNaN(amount) || amount <= 0) return alert('নাম এবং সঠিক জমার পরিমাণ লিখুন।');
+        jomaList.unshift({id: Date.now(), date, name, amount});
+        saveAll();
+        document.getElementById('joma-name').value = ''; document.getElementById('joma-amount').value = '';
+    }
+    function delJoma(id) { jomaList = jomaList.filter(x => x.id !== id); saveAll(); }
+
+    // ISP Customers, Multi-Month Details Modal & Reset Paid to Due Feature
+    function getUniqueCustomersList() {
+        const map = {};
+        ispList.forEach(c => {
+            if (!map[c.custId]) {
+                map[c.custId] = {
+                    name: c.name, custId: c.custId, phone: c.phone, packageInfo: c.packageInfo,
+                    baseAmount: c.baseAmount || c.amount, totalDue: 0, totalPaid: 0, latestPaidBillId: null
+                };
+            }
+            if (c.status === 'বকেয়া') map[c.custId].totalDue += c.amount;
+            if (c.status === 'পরিশোধিত') {
+                map[c.custId].totalPaid += c.amount;
+                if (!map[c.custId].latestPaidBillId) map[c.custId].latestPaidBillId = c.id;
+            }
+        });
+        return Object.values(map);
+    }
+
+    function openCustomerDetailsModal(custId) {
+        activeDetailsCustId = custId;
+        const records = ispList.filter(x => x.custId === custId);
+        if (!records.length) return;
+        const first = records[0];
+
+        document.getElementById('cd-modal-title').innerText = `👤 ${first.name} (${first.custId})`;
+        document.getElementById('cd-modal-sub').innerText = `${first.phone ? '📞 ' + first.phone + ' • ' : ''}📦 ${first.packageInfo || 'সাধারণ প্যাকেজ'}`;
+
+        const dueRecords = records.filter(r => r.status === 'বকেয়া');
+        const totalDueAmt = dueRecords.reduce((s, r) => s + r.amount, 0);
+        const totalPaidAmt = records.filter(r => r.status === 'পরিশোধিত').reduce((s, r) => s + r.amount, 0);
+
+        document.getElementById('cd-modal-summary').innerHTML = `
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--danger);">মোট বকেয়া: ${totalDueAmt} ${currentCurrency} (${dueRecords.length} মাস)</span>
+                <span style="color:#047857;">মোট পরিশোধ: ${totalPaidAmt} ${currentCurrency}</span>
+            </div>
+        `;
+
+        document.getElementById('cd-modal-months-list').innerHTML = records.map(r => `
+            <div class="list-item" style="flex-direction:column; align-items:stretch; gap:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <strong style="font-size:13.5px;">📅 ${r.month}</strong>
+                        <div style="font-size:11.5px; opacity:0.85;">বিলের পরিমাণ: <strong>${r.amount} ${currentCurrency}</strong></div>
+                    </div>
+                    <div style="text-align:right;">
+                        ${r.status === 'বকেয়া'
+                            ? `<button class="pay-now-btn" onclick="openModal(${r.id})">💳 পেমেন্ট করুন</button>`
+                            : r.status === 'পরিশোধিত'
+                                ? `<span class="badge-paid">✅ পরিশোধিত (${r.method || 'ক্যাশ'})</span>
+                                   <br><button class="reset-due-btn" style="margin-top:4px;" onclick="resetPaidToDue(event, ${r.id})">↩️ বকেয়া করুন</button>`
+                                : `<span class="badge-carry">পূর্বের বকেয়া যুক্ত হয়েছে</span>`
+                        }
+                    </div>
+                </div>
+                <div style="font-size:10.5px; opacity:0.75; border-top:1px dashed var(--border); padding-top:4px;">
+                    ${r.history.join(' → ')}
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('cust-details-modal').classList.remove('hidden');
+    }
+
+    function closeCustDetailsModal() {
+        document.getElementById('cust-details-modal').classList.add('hidden');
+        activeDetailsCustId = null;
+    }
+    function closeCustDetailsBg(e) { if (e.target.id === 'cust-details-modal') closeCustDetailsModal(); }
+
+    function resetPaidToDue(e, billId) {
+        if (e) e.stopPropagation();
+        const bill = ispList.find(x => x.id === billId);
+        if (!bill) return;
+        if (!confirm(`আপনি কি নিশ্চিতভাবে "${bill.name}"-এর পরিশোধিত বিলটি পুনরায় বকেয়া (Due) করতে চান?`)) return;
+
+        ispList = ispList.map(c => {
+            if (c.id === billId) {
+                c.status = 'বকেয়া';
+                c.method = '';
+                c.history.unshift(`${new Date().toLocaleDateString('bn-BD')}: ভুল সংশোধন — স্ট্যাটাস পুনরায় বকেয়া (Due) করা হয়েছে`);
+            }
+            return c;
+        });
+        saveAll();
+        if (activeDetailsCustId) openCustomerDetailsModal(activeDetailsCustId);
+        if (!document.getElementById('all-customers-modal').classList.contains('hidden')) {
+            renderAllCustomersModal();
+        }
+    }
+
+    function checkAndNotifyDueBills() {
+        const allCusts = getUniqueCustomersList();
+        let dueCount = 0, totalDueAmount = 0;
+        allCusts.forEach(c => { if (c.totalDue > 0) { dueCount++; totalDueAmount += c.totalDue; } });
+        if (dueCount > 0) sendDueBillNotification(dueCount, totalDueAmount);
+    }
+
+    function openAllCustModal() {
+        document.getElementById('modal-cust-search').value = '';
+        renderAllCustomersModal();
+        document.getElementById('all-customers-modal').classList.remove('hidden');
+    }
+    function closeAllCustModal() { document.getElementById('all-customers-modal').classList.add('hidden'); }
+    function closeAllCustModalBg(e) { if (e.target.id === 'all-customers-modal') closeAllCustModal(); }
+
+    function renderAllCustomersModal() {
+        const allCusts = getUniqueCustomersList();
+        document.getElementById('modal-total-cust-count').innerText = allCusts.length;
+        const term = (document.getElementById('modal-cust-search').value || '').toLowerCase();
+        const filtered = allCusts.filter(c => c.name.toLowerCase().includes(term) || c.custId.toLowerCase().includes(term) || (c.phone && c.phone.includes(term)));
+
+        document.getElementById('all-customers-modal-list').innerHTML = filtered.length ? filtered.map((c, idx) => `
+            <div class="list-item" style="flex-direction:column; align-items:stretch; cursor:pointer;" onclick="closeAllCustModal(); openCustomerDetailsModal('${c.custId}');">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div>
+                        <h4 style="font-size:14px;">${idx + 1}. ${c.name} <span style="color:var(--secondary); font-size:12px;">(${c.custId})</span></h4>
+                        <span style="font-size:11px; opacity:0.8;">${c.phone ? '📞 ' + c.phone + ' • ' : ''}📦 ${c.packageInfo || 'সাধারণ'} • বিল: ${c.baseAmount} ${currentCurrency}</span>
+                    </div>
+                    <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                        ${c.totalDue > 0
+                            ? `<span class="badge-due">বকেয়া: ${c.totalDue} ${currentCurrency}</span>`
+                            : `<span class="badge-paid">পরিশোধিত</span>`}
+                        <span style="font-size:10px; color:var(--secondary); font-weight:bold;">বিস্তারিত দেখুন →</span>
+                    </div>
+                </div>
+            </div>
+        `).join('') : '<div style="text-align:center; padding:14px; opacity:0.7; font-size:13px;">কোনো কাস্টমার পাওয়া যায়নি</div>';
+    }
+
+    function addISPCustomer() {
+        const name = document.getElementById('isp-cust-name').value.trim();
+        const custId = document.getElementById('isp-cust-id').value.trim();
+        const phone = document.getElementById('isp-cust-phone').value.trim();
+        const packageInfo = document.getElementById('isp-package').value.trim();
+        const amount = parseCleanAmount(document.getElementById('isp-amount').value);
+        const month = document.getElementById('isp-month-select').value;
+        if (!name || !custId || isNaN(amount) || amount <= 0) return alert('কাস্টমারের নাম, আইডি এবং সঠিক বিলের পরিমাণ লিখুন।');
+        
+        ispList.unshift({
+            id: Date.now(), name, custId, phone, packageInfo, 
+            baseAmount: amount, amount: amount, carriedDue: 0, month,
+            status: 'বকেয়া', method: '',
+            history: [`${month}: বিল যুক্ত হয়েছে (${amount} ${currentCurrency})`]
+        });
+        saveAll();
+        document.getElementById('isp-cust-name').value = ''; document.getElementById('isp-cust-id').value = '';
+        document.getElementById('isp-cust-phone').value = ''; document.getElementById('isp-package').value = ''; document.getElementById('isp-amount').value = '';
+    }
+
+    function generateMonthlyBills() {
+        if (ispList.length === 0) return alert('আগে অন্তত একজন কাস্টমার যুক্ত করুন।');
+        const targetMonth = document.getElementById('bulk-month-select').value;
+        const uniqueCustomers = {};
+        ispList.forEach(c => { if (!uniqueCustomers[c.custId]) uniqueCustomers[c.custId] = c; });
+
+        let addedCount = 0;
+        Object.values(uniqueCustomers).forEach((c, idx) => {
+            const alreadyExists = ispList.some(item => item.custId === c.custId && item.month === targetMonth);
+            if (!alreadyExists) {
+                let previousDue = 0;
+                ispList.forEach(item => {
+                    if (item.custId === c.custId && item.status === 'বকেয়া') {
+                        previousDue += item.amount;
+                        item.status = 'বকেয়া স্থানান্তরিত';
+                        item.history.unshift(`বকেয়া (${item.amount} ${currentCurrency}) ${targetMonth}-এর বিলের সাথে যুক্ত হয়েছে`);
+                    }
+                });
+                const monthlyBase = c.baseAmount || c.amount;
+                const totalNewBill = monthlyBase + previousDue;
+                let historyMsg = `${targetMonth}: নতুন বিল (${monthlyBase} ${currentCurrency})`;
+                if (previousDue > 0) {
+                    historyMsg += ` + পূর্বের বকেয়া (${previousDue} ${currentCurrency}) = মোট ${totalNewBill} ${currentCurrency}`;
+                }
+                ispList.unshift({
+                    id: Date.now() + idx + 1, name: c.name, custId: c.custId,
+                    phone: c.phone, packageInfo: c.packageInfo, baseAmount: monthlyBase,
+                    amount: totalNewBill, carriedDue: previousDue, month: targetMonth,
+                    status: 'বকেয়া', method: '', history: [historyMsg]
+                });
+                addedCount++;
+            }
+        });
+        if (addedCount === 0) alert(`${targetMonth}-এর বিল ইতিমধ্যে যুক্ত করা আছে!`);
+        else { saveAll(); alert(`${targetMonth}-এর জন্য ${addedCount} জন কাস্টমারের বিল যুক্ত হয়েছে!`); }
+    }
+
+    function addFamilyExpense() {
+        const category = document.getElementById('fam-category').value;
+        const date = document.getElementById('fam-date').value;
+        const desc = document.getElementById('fam-desc').value.trim();
+        const amount = parseCleanAmount(document.getElementById('fam-amount').value);
+        if (!desc || isNaN(amount) || amount <= 0) return alert('বিবরণ এবং সঠিক টাকার পরিমাণ লিখুন।');
+        familyList.unshift({ id: Date.now(), category, date, desc, amount });
+        saveAll();
+        document.getElementById('fam-desc').value = ''; document.getElementById('fam-amount').value = '';
+    }
+    function delFamily(id) { familyList = familyList.filter(x => x.id !== id); saveAll(); }
+
+    function fillPersonal(desc, cat) {
+        document.getElementById('pers-desc').value = desc;
+        document.getElementById('pers-category').value = cat;
+    }
+    function updatePersonalBudget() {
+        const val = parseCleanAmount(document.getElementById('pers-budget-input').value);
+        personalBudget = isNaN(val) ? 0 : val;
+        localStorage.setItem('personal_budget_v8', personalBudget);
+        renderAll();
+    }
+    function addPersonalExpense() {
+        const category = document.getElementById('pers-category').value;
+        const date = document.getElementById('pers-date').value;
+        const desc = document.getElementById('pers-desc').value.trim();
+        const amount = parseCleanAmount(document.getElementById('pers-amount').value);
+        if (!desc || isNaN(amount) || amount <= 0) return alert('বিবরণ এবং সঠিক খরচ লিখুন।');
+        personalList.unshift({ id: Date.now(), category, date, desc, amount });
+        saveAll();
+        document.getElementById('pers-desc').value = ''; document.getElementById('pers-amount').value = '';
+    }
+    function delPersonal(id) { personalList = personalList.filter(x => x.id !== id); saveAll(); }
+
+    function openModal(id) {
+        const c = ispList.find(x => x.id === id);
+        if (!c || c.status === 'পরিশোধিত') return;
+        activeCustId = id;
+        document.getElementById('modal-cust-name').innerText = `${c.name} (${c.custId})`;
+        document.getElementById('modal-bill-info').innerText = `বিলের পরিমাণ: ${c.amount} ${currentCurrency} • মাস: ${c.month}`;
+        selectedMethod = c.method || '';
+        document.querySelectorAll('.method-btn').forEach(btn => {
+            btn.classList.remove('selected');
+            if (selectedMethod && btn.innerText.includes(selectedMethod)) btn.classList.add('selected');
+        });
+        document.getElementById('payment-modal').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('payment-modal').classList.add('hidden'); }
+    function closeModalOnBg(e) { if (e.target.id === 'payment-modal') closeModal(); }
+    function selectMethod(el, m) {
+        selectedMethod = m;
+        document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+    function confirmPayment() {
+        if (!selectedMethod) return alert('দয়া করে পেমেন্টের মাধ্যম সিলেক্ট করুন।');
+        ispList = ispList.map(c => {
+            if (c.id === activeCustId) {
+                c.status = 'পরিশোধিত';
+                c.method = selectedMethod;
+                c.history.unshift(`${new Date().toLocaleDateString('bn-BD')}: ${selectedMethod}-এ পরিশোধিত (${c.amount} ${currentCurrency})`);
+            }
+            return c;
+        });
+        closeModal();
+        saveAll();
+        if (activeDetailsCustId) openCustomerDetailsModal(activeDetailsCustId);
+    }
+
+    function deleteISPCustomer(e, id) {
+        e.stopPropagation();
+        if (confirm('এই কাস্টমারের বিল মুছে ফেলবেন?')) {
+            ispList = ispList.filter(x => x.id !== id);
+            saveAll();
+        }
+    }
+
+    function exportBazarExcel() {
+        if (bazarList.length === 0 && jomaList.length === 0) return alert('এক্সেল ডাউনলোড করার মতো কোনো তথ্য নেই!');
+        let csvContent = "\uFEFF" + `ধরন,তারিখ,বিবরণ / নাম,পরিমাণ,টাকা (${currentCurrency})\n`;
+        bazarList.forEach(item => csvContent += `বাজার খরচ,${item.date},"${(item.name || '').replace(/"/g, '""')}","${(item.qty || '-').replace(/"/g, '""')}",${item.cost}\n`);
+        jomaList.forEach(item => csvContent += `জমা হিসাব,${item.date},"${(item.name || '').replace(/"/g, '""')}",-,${item.amount}\n`);
+        const totalJoma = jomaList.reduce((sum, x) => sum + x.amount, 0);
+        const totalBazar = bazarList.reduce((sum, x) => sum + x.cost, 0);
+        csvContent += `\nমোট জমা,,,,${totalJoma}\nমোট বাজার খরচ,,,,${totalBazar}\nঅবশিষ্ট বাজার ব্যালেন্স,,,,${totalJoma - totalBazar}\n`;
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `Bazar_Hisab_${todayStr}.csv`; a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function exportBackup() {
+        const backupData = { bazarList, jomaList, ispList, familyList, personalList, personalBudget, prayerTimes, exportedAt: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `Full_Backup_${todayStr}.json`; a.click();
+        URL.revokeObjectURL(url);
+        alert('ব্যাকআপ ফাইল ডাউনলোড হয়েছে!');
+    }
+
+    function importBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.bazarList) bazarList = data.bazarList;
+                if (data.jomaList) jomaList = data.jomaList;
+                if (data.ispList) ispList = data.ispList;
+                if (data.familyList) familyList = data.familyList;
+                if (data.personalList) personalList = data.personalList;
+                if (data.prayerTimes) { prayerTimes = data.prayerTimes; localStorage.setItem('prayer_times_v8', JSON.stringify(prayerTimes)); loadPrayerTimesUI(); }
+                if (data.personalBudget !== undefined) { personalBudget = data.personalBudget; localStorage.setItem('personal_budget_v8', personalBudget); document.getElementById('pers-budget-input').value = personalBudget || ''; }
+                saveAll(); closeDrawer(); alert('সব হিসাব সফলভাবে রিস্টোর হয়েছে!');
+            } catch (err) { alert('সঠিক ব্যাকআপ ফাইল সিলেক্ট করুন।'); }
+        };
+        reader.readAsText(file);
+    }
+
+    function saveAll() {
+        localStorage.setItem('bazar_pro_v8', JSON.stringify(bazarList));
+        localStorage.setItem('joma_pro_v8', JSON.stringify(jomaList));
+        localStorage.setItem('isp_pro_v8', JSON.stringify(ispList));
+        localStorage.setItem('family_pro_v8', JSON.stringify(familyList));
+        localStorage.setItem('personal_pro_v8', JSON.stringify(personalList));
+        renderAll();
+    }
+
+    function renderAll() {
+        const totalJoma = jomaList.reduce((sum, x) => sum + x.amount, 0);
+        const totalBazar = bazarList.reduce((sum, x) => sum + x.cost, 0);
+        const paidISP = ispList.filter(x => x.status === 'পরিশোধিত').reduce((sum, x) => sum + x.amount, 0);
+        const dueISP = ispList.filter(x => x.status === 'বকেয়া').reduce((sum, x) => sum + x.amount, 0);
+        const activeTotalISP = paidISP + dueISP;
+        const uniqueCustCount = getUniqueCustomersList().length;
+
+        const homeSent = familyList.filter(x => x.category === 'বাড়িতে পাঠানো টাকা').reduce((sum, x) => sum + x.amount, 0);
+        const familyOther = familyList.filter(x => x.category !== 'বাড়িতে পাঠানো টাকা').reduce((sum, x) => sum + x.amount, 0);
+        const totalFamily = homeSent + familyOther;
+        const totalPersonal = personalList.reduce((sum, x) => sum + x.amount, 0);
+
+        document.getElementById('bal-bazar').innerText = totalJoma - totalBazar;
+        document.getElementById('bazar-joma-sub').innerText = totalJoma;
+        document.getElementById('bazar-cost-sub').innerText = totalBazar;
+        document.getElementById('bazar-progress-bar').style.width = (totalJoma > 0 ? Math.min(Math.round((totalBazar / totalJoma) * 100), 100) : 0) + '%';
+
+        document.getElementById('isp-collected').innerText = paidISP;
+        document.getElementById('isp-paid-sub').innerText = paidISP;
+        document.getElementById('isp-due-sub').innerText = dueISP;
+        document.getElementById('isp-round-cust-count').innerText = uniqueCustCount;
+        document.getElementById('drw-isp-cust-count').innerText = uniqueCustCount;
+        document.getElementById('isp-progress-bar').style.width = (activeTotalISP > 0 ? Math.min(Math.round((paidISP / activeTotalISP) * 100), 100) : 0) + '%';
+
+        document.getElementById('pers-total-display').innerText = totalPersonal;
+        document.getElementById('sub-personal-total').innerText = totalPersonal;
+        const persBar = document.getElementById('personal-progress-bar');
+        const persAlert = document.getElementById('pers-budget-alert');
+        if (personalBudget > 0) {
+            const pct = Math.min(Math.round((totalPersonal / personalBudget) * 100), 100);
+            persBar.style.width = pct + '%';
+            if (totalPersonal > personalBudget) {
+                persBar.style.backgroundColor = 'var(--danger)';
+                persAlert.style.color = 'var(--danger)';
+                persAlert.innerText = `⚠️ সতর্কতা: বাজেট (${personalBudget} ${currentCurrency}) থেকে ${totalPersonal - personalBudget} ${currentCurrency} বেশি খরচ হয়েছে!`;
+            } else {
+                persBar.style.backgroundColor = 'var(--personal)';
+                persAlert.style.color = 'var(--personal)';
+                persAlert.innerText = `বাজেটের ${pct}% খরচ হয়েছে • অবশিষ্ট আছে: ${personalBudget - totalPersonal} ${currentCurrency}`;
+            }
+        } else {
+            persBar.style.width = '0%';
+            persAlert.innerText = 'মাসিক বাজেট সেট করলে খরচের সীমা দেখতে পাবেন';
+        }
+
+        document.getElementById('drw-bazar-bal').innerText = totalJoma - totalBazar;
+        document.getElementById('drw-bazar-joma').innerText = totalJoma;
+        document.getElementById('drw-bazar-cost').innerText = totalBazar;
+        document.getElementById('drw-isp-paid').innerText = paidISP;
+        document.getElementById('drw-isp-due').innerText = dueISP;
+        document.getElementById('drw-home-sent').innerText = homeSent;
+        document.getElementById('drw-family-exp').innerText = familyOther;
+        document.getElementById('drw-total-family').innerText = totalFamily;
+        document.getElementById('drw-personal-exp').innerText = totalPersonal;
+
+        document.getElementById('sub-bazar-total').innerText = totalBazar;
+        document.getElementById('sub-joma-total').innerText = totalJoma;
+        document.getElementById('sub-family-total').innerText = totalFamily;
+
+        document.getElementById('bazar-list').innerHTML = bazarList.length ? bazarList.map(x => `
+            <div class="list-item">
+                <div class="item-info"><h4>${x.name} <span>${x.qty}</span></h4><span>📅 ${x.date}</span></div>
+                <div class="item-right"><span class="item-price">${x.cost} ${currentCurrency}</span><button class="del-btn" onclick="delBazar(${x.id})">✕</button></div>
+            </div>
+        `).join('') : '<div style="text-align:center; padding:10px; opacity:0.65; font-size:13px;">কোনো বাজার যোগ করা হয়নি</div>';
+
+        const memMap = {};
+        jomaList.forEach(x => memMap[x.name] = (memMap[x.name] || 0) + x.amount);
+        document.getElementById('member-summary').innerHTML = Object.keys(memMap).map(m => `
+            <div style="display:flex; justify-content:space-between; padding:7px 11px; background:var(--glass-inner); border:1px solid var(--border); border-radius:9px; margin-bottom:6px; font-size:13px;">
+                <strong>👤 ${m}</strong><strong>${memMap[m]} ${currentCurrency}</strong>
+            </div>
+        `).join('');
+
+        document.getElementById('joma-list').innerHTML = jomaList.map(x => `
+            <div class="list-item">
+                <div class="item-info"><h4>👤 ${x.name}</h4><span>📅 ${x.date}</span></div>
+                <div class="item-right"><span class="item-price">${x.amount} ${currentCurrency}</span><button class="del-btn" onclick="delJoma(${x.id})">✕</button></div>
+            </div>
+        `).join('');
+
+        document.getElementById('family-list').innerHTML = familyList.length ? familyList.map(x => `
+            <div class="list-item">
+                <div class="item-info">
+                    <h4>${x.desc}</h4>
+                    <div style="margin-top:3px;"><span class="cat-tag">${x.category}</span> <span style="margin-left:4px;">📅 ${x.date}</span></div>
+                </div>
+                <div class="item-right"><span class="item-price" style="color:var(--family);">${x.amount} ${currentCurrency}</span><button class="del-btn" onclick="delFamily(${x.id})">✕</button></div>
+            </div>
+        `).join('') : '<div style="text-align:center; padding:10px; opacity:0.65; font-size:13px;">কোনো হিসাব যোগ করা হয়নি</div>';
+
+        document.getElementById('personal-list').innerHTML = personalList.length ? personalList.map(x => `
+            <div class="list-item">
+                <div class="item-info">
+                    <h4>${x.desc}</h4>
+                    <div style="margin-top:3px;"><span class="pers-tag">${x.category}</span> <span style="margin-left:4px;">📅 ${x.date}</span></div>
+                </div>
+                <div class="item-right"><span class="item-price" style="color:var(--personal);">${x.amount} ${currentCurrency}</span><button class="del-btn" onclick="delPersonal(${x.id})">✕</button></div>
+            </div>
+        `).join('') : '<div style="text-align:center; padding:10px; opacity:0.65; font-size:13px;">কোনো ব্যক্তিগত খরচ যোগ করা হয়নি</div>';
+
+        const term = document.getElementById('isp-search').value.toLowerCase();
+        const statusFilter = document.getElementById('isp-filter-status').value;
+        const filtered = ispList.filter(c => {
+            const matchesSearch = c.name.toLowerCase().includes(term) || c.custId.toLowerCase().includes(term) || (c.phone && c.phone.includes(term));
+            if (!matchesSearch) return false;
+            if (statusFilter === 'due') return c.status === 'বকেয়া';
+            if (statusFilter === 'paid') return c.status === 'পরিশোধিত';
+            return true;
+        });
+
+        document.getElementById('isp-customer-list').innerHTML = filtered.length ? filtered.map(c => `
+            <div class="cust-card" onclick="openCustomerDetailsModal('${c.custId}')">
+                <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+                    <div>
+                        <h4 style="font-size:15px; color:var(--secondary); text-decoration:underline;">${c.name} <span style="font-size:12px; font-weight:bold;">(${c.custId})</span></h4>
+                        <span style="font-size:11.5px; opacity:0.8;">${c.phone ? '📞 ' + c.phone + ' • ' : ''}📦 ${c.packageInfo || 'সাধারণ'} • 📅 ${c.month}</span>
+                    </div>
+                    <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                        ${c.status === 'বকেয়া'
+                            ? `<span class="badge-due">${c.status} (${c.amount} ${currentCurrency})</span>
+                               <button class="pay-now-btn" onclick="event.stopPropagation(); openModal(${c.id})">💳 পেমেন্ট করুন</button>`
+                            : `<span class="badge-paid">পরিশোধিত (${c.amount} ${currentCurrency})</span>`}
+                        ${c.carriedDue > 0 ? `<span class="badge-carry">আগের বকেয়া: ${c.carriedDue} ${currentCurrency} যুক্ত</span>` : ''}
+                    </div>
+                </div>
+                <div class="history-list"><strong>হিস্ট্রি:</strong> ${c.history.join(' → ')}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+                    <span style="font-size:11px; color:var(--secondary); font-weight:bold;">👆 সব মাসের বকেয়া দেখতে নামে ট্যাপ করুন</span>
+                    <div style="display:flex; gap:6px;">
+                        ${c.status === 'পরিশোধিত' ? `<button class="reset-due-btn" onclick="resetPaidToDue(event, ${c.id})">↩️ বকেয়া করুন</button>` : ''}
+                        <button class="del-btn" style="width:auto; padding:3px 10px; font-size:11px;" onclick="deleteISPCustomer(event, ${c.id})">মুছুন</button>
+                    </div>
+                </div>
+            </div>
+        `).join('') : '<div style="text-align:center; padding:12px; opacity:0.65; font-size:13px;">এই তালিকায় কোনো কাস্টমার নেই</div>';
+
+        renderVisualCharts();
+    }
+
+    checkAuth();
+</script>
+</body>
+</html>
