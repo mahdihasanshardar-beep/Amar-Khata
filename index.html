@@ -7376,7 +7376,7 @@ body.ak-no-rgb .fab-plus-center {
     </section>
     <section class="card set-item" data-kw="ক্যাশ ক্লিয়ার আপডেট ভার্সন cache update version">
       <strong style="font-size:0.92rem;">🔄 ক্যাশ ও অ্যাপ আপডেট</strong>
-      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong style="color:#34d399;">v6.8 Pro</strong> • অফলাইন ক্যাশ সচল</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong style="color:#34d399;">v6.9 Pro</strong> • অফলাইন ক্যাশ সচল</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" onclick="akStPro_clearTempCache()" style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card-2);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;">🧹 ক্যাশ ক্লিয়ার</button>
         <button type="button" onclick="akStPro_checkAppUpdate()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ আপডেট চেক</button>
@@ -9363,6 +9363,22 @@ body.ak-no-rgb .fab-plus-center {
         if (!userProfile) {
             document.getElementById('auth-screen').classList.remove('hidden');
         } else {
+            const gdResExp = Number(localStorage.getItem('ak_gd_auto_resume_v1') || 0);
+            if ((window.location.hash || '').includes('access_token=') && gdResExp > Date.now()) {
+                try { localStorage.removeItem('ak_gd_auto_resume_v1'); } catch(e) {}
+                document.getElementById('login-screen').classList.add('hidden');
+                initApp();
+                setTimeout(() => {
+                    try {
+                        if (typeof switchTab === 'function') switchTab('profile');
+                        if (typeof akStPro_switchView === 'function') {
+                            const bBtn = document.querySelector("#ak-st-pro-root .bn-btn[onclick*=\'backup\']");
+                            akStPro_switchView('backup', bBtn);
+                        }
+                    } catch(e) {}
+                }, 250);
+                return;
+            }
             document.getElementById('login-screen').classList.remove('hidden');
             document.getElementById('login-profile-img').src = userProfile.img || defaultAvatar;
             document.getElementById('login-username-display').innerText = userProfile.name || userProfile.user;
@@ -14932,7 +14948,12 @@ body.ak-no-rgb .fab-plus-center {
     } catch(e) {}
     
   window.akSyncWaqtTriggersToSw = function akSyncWaqtTriggersToSw() {
-    if (!adhanEnabled || !('serviceWorker' in navigator)) return;
+    if (!adhanEnabled) {
+      if (window.Android && typeof window.Android.cancelAdhan === 'function') {
+        try { window.Android.cancelAdhan(); } catch(e) {}
+      }
+      return;
+    }
     const now = new Date();
     const list = [
       { key: 'fajr',    label: 'ফজর (Fajr)',      id: 'time-fajr' },
@@ -14949,13 +14970,15 @@ body.ak-no-rgb .fab-plus-center {
       return { key: w.key, label: w.label, time: val, ts: dt.getTime() };
     }).filter(Boolean);
 
-    navigator.serviceWorker.ready.then(reg => {
-      if (reg && reg.active) reg.active.postMessage({ type: 'AK_SCHEDULE_WAQT_TRIGGERS', waqts: list });
-      if (reg && reg.periodicSync) reg.periodicSync.register('ak-adhan-sync', { minInterval: 60000 }).catch(() => {});
-      if (window.Android && typeof window.Android.scheduleAdhan === 'function') {
-        try { window.Android.scheduleAdhan(JSON.stringify(list)); } catch(e) {}
-      }
-    }).catch(() => {});
+    if (window.Android && typeof window.Android.scheduleAdhan === 'function') {
+      try { window.Android.scheduleAdhan(JSON.stringify(list)); } catch(e) {}
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready.then(reg => {
+        if (reg && reg.active) reg.active.postMessage({ type: 'AK_SCHEDULE_WAQT_TRIGGERS', waqts: list });
+        if (reg && reg.periodicSync) reg.periodicSync.register('ak-adhan-sync', { minInterval: 60000 }).catch(() => {});
+      }).catch(() => {});
+    }
   }
 
   if ('serviceWorker' in navigator) {
@@ -23212,8 +23235,8 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
   const GD_EMAIL_KEY = 'ak_gdrive_email_v1';
   const GD_FILE_NAME = 'amar_khata_gdrive_backup.json';
   const GD_SCOPE = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
-  let gdAccessToken = sessionStorage.getItem('ak_gd_tok_v1') || '';
-  let gdTokenExp = Number(sessionStorage.getItem('ak_gd_exp_v1') || 0);
+  let gdAccessToken = sessionStorage.getItem('ak_gd_tok_v1') || localStorage.getItem('ak_gd_tok_v1') || '';
+  let gdTokenExp = Number(sessionStorage.getItem('ak_gd_exp_v1') || localStorage.getItem('ak_gd_exp_v1') || 0);
   let gdTokenClient = null;
   let gdGisPromise = null;
 
@@ -23297,6 +23320,9 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
         + '&include_granted_scopes=true'
         + '&prompt=consent';
       if (hintEmail) authUrl += '&login_hint=' + encodeURIComponent(hintEmail);
+      if (typeof userProfile !== 'undefined' && userProfile) {
+        try { localStorage.setItem('ak_gd_auto_resume_v1', String(Date.now() + 300000)); } catch(e) {}
+      }
       window.location.href = authUrl;
       return '';
     }
@@ -23508,6 +23534,8 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     try {
       sessionStorage.setItem('ak_gd_tok_v1', gdAccessToken);
       sessionStorage.setItem('ak_gd_exp_v1', String(gdTokenExp));
+      localStorage.setItem('ak_gd_tok_v1', gdAccessToken);
+      localStorage.setItem('ak_gd_exp_v1', String(gdTokenExp));
       history.replaceState(null, '', window.location.pathname + window.location.search + '#home');
     } catch(e) {}
     try {
@@ -23539,7 +23567,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '6.8.0';
+  const AK_CURRENT_VER = '6.9.0';
   let otaState = 'idle'; // idle | downloading | ready
   let otaRemoteInfo = null;
   let otaDownloadedHtml = '';
