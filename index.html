@@ -23094,6 +23094,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 /* === GOOGLE DRIVE BACKUP & RESTORE ENGINE === */
 (function(){
   const GD_CLIENT_KEY = 'ak_gdrive_client_id_v1';
+  const GD_DEFAULT_CLIENT_ID = '747922214188-uig1r7f87nodb5o8g9jvo4shg9b72ipl.apps.googleusercontent.com';
   const GD_AUTO_KEY = 'ak_gdrive_auto_v1';
   const GD_LAST_KEY = 'ak_gdrive_last_sync_v1';
   const GD_EMAIL_KEY = 'ak_gdrive_email_v1';
@@ -23125,7 +23126,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
   }
 
   function gdGetClientId() {
-    return (localStorage.getItem(GD_CLIENT_KEY) || '').trim();
+    return (localStorage.getItem(GD_CLIENT_KEY) || GD_DEFAULT_CLIENT_ID || '').trim();
   }
 
   function gdUpdateUI() {
