@@ -7376,7 +7376,7 @@ body.ak-no-rgb .fab-plus-center {
     </section>
     <section class="card set-item" data-kw="ক্যাশ ক্লিয়ার আপডেট ভার্সন cache update version">
       <strong style="font-size:0.92rem;">🔄 ক্যাশ ও অ্যাপ আপডেট</strong>
-      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong style="color:#34d399;">v6.5 Pro</strong> • অফলাইন ক্যাশ সচল</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong style="color:#34d399;">v6.8 Pro</strong> • অফলাইন ক্যাশ সচল</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" onclick="akStPro_clearTempCache()" style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card-2);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;">🧹 ক্যাশ ক্লিয়ার</button>
         <button type="button" onclick="akStPro_checkAppUpdate()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ আপডেট চেক</button>
@@ -22988,9 +22988,19 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     CFG.recSig = document.getElementById('st-rec-sig').value.trim();
     akStPro_saveCfg(); akStPro_toast('🧾 রসিদ ও PDF ব্র্যান্ডিং সেভ হয়েছে!');
   }
-  function akStPro_clearTempCache() {
-    if ('caches' in window) { caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {}); }
-    akStPro_toast('🧹 টেম্পোরারি ক্যাশ পরিষ্কার হয়েছে!');
+  async function akStPro_clearTempCache() {
+    try {
+      if ('caches' in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+    } catch(e) {}
+    akStPro_toast('🧹 ক্যাশ পরিষ্কার হয়েছে — রিলোড হচ্ছে...');
+    setTimeout(() => location.reload(), 600);
   }
   function akStPro_checkAppUpdate() {
     if (typeof window.akCheckForAppUpdate === 'function') {
@@ -23202,8 +23212,8 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
   const GD_EMAIL_KEY = 'ak_gdrive_email_v1';
   const GD_FILE_NAME = 'amar_khata_gdrive_backup.json';
   const GD_SCOPE = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
-  let gdAccessToken = '';
-  let gdTokenExp = 0;
+  let gdAccessToken = sessionStorage.getItem('ak_gd_tok_v1') || '';
+  let gdTokenExp = Number(sessionStorage.getItem('ak_gd_exp_v1') || 0);
   let gdTokenClient = null;
   let gdGisPromise = null;
 
@@ -23271,6 +23281,23 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     }
     if (!navigator.onLine) {
       if (interactive) gdToast('🌐 ইন্টারনেট সংযোগ চালু করুন', 'error');
+      return '';
+    }
+    // Inside Android WebView (or when popup is unsupported), use same-window OAuth 2.0 Redirect Flow so it never gets stuck on a white screen
+    if (typeof window.Android !== 'undefined' || /wv\)|Android.*Version\//i.test(navigator.userAgent)) {
+      if (!interactive) return '';
+      const redirUri = location.origin + (location.pathname.endsWith('index.html') ? location.pathname.replace(/index\.html$/, '') : location.pathname);
+      const hintEmail = (typeof userProfile !== 'undefined' && userProfile && userProfile.email)
+        ? userProfile.email : (localStorage.getItem(GD_EMAIL_KEY) || '');
+      let authUrl = 'https://accounts.google.com/o/oauth2/v2/auth'
+        + '?client_id=' + encodeURIComponent(clientId)
+        + '&redirect_uri=' + encodeURIComponent(redirUri)
+        + '&response_type=token'
+        + '&scope=' + encodeURIComponent(GD_SCOPE)
+        + '&include_granted_scopes=true'
+        + '&prompt=consent';
+      if (hintEmail) authUrl += '&login_hint=' + encodeURIComponent(hintEmail);
+      window.location.href = authUrl;
       return '';
     }
     await gdLoadGis();
@@ -23373,6 +23400,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
   window.akGDriveConnect = async function() {
     try {
+      try { sessionStorage.setItem('ak_gd_pending_v1', 'connect'); } catch(e) {}
       const tok = await gdEnsureToken(true);
       if (tok) {
         gdToast('✅ গুগল ড্রাইভ সফলভাবে সংযুক্ত হয়েছে!', 'success');
@@ -23385,6 +23413,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
   window.akGDriveBackupNow = async function(silent) {
     try {
+      if (!silent) try { sessionStorage.setItem('ak_gd_pending_v1', 'backup'); } catch(e) {}
       const tok = await gdEnsureToken(!silent);
       if (!tok) return false;
       const snap = gdCollectSnapshot();
@@ -23402,6 +23431,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
   window.akGDriveRestoreNow = async function() {
     try {
+      try { sessionStorage.setItem('ak_gd_pending_v1', 'restore'); } catch(e) {}
       const tok = await gdEnsureToken(true);
       if (!tok) return false;
       const file = await gdFindBackupFile(tok);
@@ -23459,6 +23489,49 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     return window.akGDriveBackupNow(true);
   };
 
+  (async function gdHandleOAuthHash() {
+    const hash = window.location.hash || '';
+    if (hash.includes('error=')) {
+      const ep = new URLSearchParams(hash.replace(/^#/, ''));
+      const errMsg = ep.get('error_description') || ep.get('error') || 'Auth failed';
+      try { history.replaceState(null, '', window.location.pathname + window.location.search + '#home'); } catch(e) {}
+      setTimeout(() => gdToast('❌ গুগল লগইন এরর: ' + errMsg, 'error'), 900);
+      return;
+    }
+    if (!hash.includes('access_token=')) return;
+    const params = new URLSearchParams(hash.replace(/^#/, ''));
+    const tok = params.get('access_token');
+    const expIn = Number(params.get('expires_in') || 3500);
+    if (!tok) return;
+    gdAccessToken = tok;
+    gdTokenExp = Date.now() + (expIn * 1000);
+    try {
+      sessionStorage.setItem('ak_gd_tok_v1', gdAccessToken);
+      sessionStorage.setItem('ak_gd_exp_v1', String(gdTokenExp));
+      history.replaceState(null, '', window.location.pathname + window.location.search + '#home');
+    } catch(e) {}
+    try {
+      const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: 'Bearer ' + gdAccessToken }
+      });
+      if (u.ok) {
+        const info = await u.json();
+        if (info && info.email) localStorage.setItem(GD_EMAIL_KEY, info.email);
+      }
+    } catch(e) {}
+    gdUpdateUI();
+    const pending = sessionStorage.getItem('ak_gd_pending_v1') || 'connect';
+    try { sessionStorage.removeItem('ak_gd_pending_v1'); } catch(e) {}
+    setTimeout(() => {
+      if (pending === 'backup' && typeof window.akGDriveBackupNow === 'function') {
+        window.akGDriveBackupNow(false);
+      } else if (pending === 'restore' && typeof window.akGDriveRestoreNow === 'function') {
+        window.akGDriveRestoreNow();
+      } else {
+        gdToast('✅ গুগল ড্রাইভ সফলভাবে সংযুক্ত হয়েছে!', 'success');
+      }
+    }, 800);
+  })();
   document.addEventListener('DOMContentLoaded', gdUpdateUI);
   setTimeout(gdUpdateUI, 600);
 })();
@@ -23466,7 +23539,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '6.6.0';
+  const AK_CURRENT_VER = '6.8.0';
   let otaState = 'idle'; // idle | downloading | ready
   let otaRemoteInfo = null;
   let otaDownloadedHtml = '';
