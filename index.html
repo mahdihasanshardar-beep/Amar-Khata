@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="আমার খাতা">
 <meta name="theme-color" content="#059669">
-<link rel="manifest" id="ak-pwa-manifest" href="">
+<link rel="manifest" id="ak-pwa-manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -13478,8 +13479,8 @@ body.ak-no-rgb .fab-plus-center {
 
 <script>
 (function() {
-  // Dynamic Inline PWA Manifest & App Icon (works standalone without external files)
-  try {
+  // Dynamic Inline PWA Manifest & App Icon (only for standalone file:// viewing)
+  if (location.protocol === 'file:') try {
     const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="256" y="315" font-size="230" text-anchor="middle">📔</text></svg>`;
     const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
     const manifestObj = {
@@ -13501,11 +13502,9 @@ body.ak-no-rgb .fab-plus-center {
   } catch (e) {}
 
 
-  // Register Service Worker on HTTPS (Netlify) for true offline support + live updates
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+  // Register Service Worker immediately on HTTPS/localhost for true offline support
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
 
   // Offline / Online live indicator toast
