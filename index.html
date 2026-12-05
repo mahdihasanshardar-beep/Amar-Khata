@@ -18,6 +18,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
+        html, body { overscroll-behavior-y: contain; }
         :root {
             --primary: #0f766e;
             --primary-rgb: 15, 118, 110;
@@ -9585,6 +9586,17 @@ body.ak-no-rgb .fab-plus-center {
         }
         if (typeof akSyncWaqtTriggersToSw === 'function') setTimeout(akSyncWaqtTriggersToSw, 800);
         document.getElementById('header-prof-img').src = userProfile.img || defaultAvatar;
+        try {
+            const stRaw = localStorage.getItem('ak_settings_pro_v1');
+            const stObj = stRaw ? JSON.parse(stRaw) : {};
+            if (!stObj.name && userProfile.name) stObj.name = userProfile.name;
+            if (!stObj.phone && (userProfile.phone || userProfile.details)) stObj.phone = userProfile.phone || userProfile.details;
+            if (!stObj.email && userProfile.email) stObj.email = userProfile.email;
+            if (!stObj.addr && userProfile.address) stObj.addr = userProfile.address;
+            if (!stObj.avatar && userProfile.img && userProfile.img !== defaultAvatar) stObj.avatar = userProfile.img;
+            localStorage.setItem('ak_settings_pro_v1', JSON.stringify(stObj));
+            if (typeof window.akStPro_applyUI === 'function') window.akStPro_applyUI();
+        } catch(e) {}
         if (typeof renderPersonalDebtList === 'function') renderPersonalDebtList();
         document.getElementById('header-greeting').innerText = userProfile.name || userProfile.user;
         document.getElementById('header-sub-details').innerText = userProfile.address ? ('📍 ' + userProfile.address) : 'বাজার, নেট বিল, ওয়ালেট, পরিবার ও নামাজ';
@@ -10567,9 +10579,9 @@ body.ak-no-rgb .fab-plus-center {
         function handlePtrMove(clientY, evt) {
             if (!ptrActive || ptrRefreshing) return;
             const dy = clientY - ptrStartY;
-            if (dy > 6 && getScrollTop() <= 8) {
+            if (dy > 16 && getScrollTop() <= 2) {
                 if (evt && evt.cancelable) evt.preventDefault();
-                ptrPullDist = Math.min(dy * 0.6, 90);
+                ptrPullDist = Math.min((dy - 10) * 0.55, 95);
                 if (appEl) appEl.style.transform = `translateY(${ptrPullDist}px)`;
                 if (ind) {
                     ind.classList.add('visible');
@@ -10590,7 +10602,7 @@ body.ak-no-rgb .fab-plus-center {
             if (!ptrActive || ptrRefreshing) return;
             ptrActive = false;
             if (appEl) appEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-            if (ptrPullDist >= 28) {
+            if (ptrPullDist >= 72) {
                 ptrRefreshing = true;
                 playRefreshSwingSound();
                 if (appEl) appEl.style.transform = 'translateY(58px)';
@@ -10614,6 +10626,7 @@ body.ak-no-rgb .fab-plus-center {
         document.addEventListener('touchstart', (e) => { if (e.target && e.target.closest && e.target.closest('#ak-flipbook-stage, .ak-ban-strip')) return; if (e.touches && e.touches[0]) handlePtrStart(e.touches[0].clientY, e.target); }, { passive: true });
         document.addEventListener('touchmove', (e) => { if (e.touches && e.touches[0]) handlePtrMove(e.touches[0].clientY, e); }, { passive: false });
         document.addEventListener('touchend', handlePtrEnd, { passive: true });
+        document.addEventListener('touchcancel', () => { ptrActive = false; ptrPullDist = 0; if (appEl) appEl.style.transform = ''; if (ind) { ind.classList.remove('visible'); ind.style.top = '-60px'; } }, { passive: true });
 
         document.addEventListener('mousedown', (e) => { if (e.button === 0) handlePtrStart(e.clientY, e.target); });
         document.addEventListener('mousemove', (e) => { if (ptrActive) handlePtrMove(e.clientY, e); });
@@ -13203,7 +13216,17 @@ body.ak-no-rgb .fab-plus-center {
     "🌐 ইন্টারনেট সংযোগ চালু করুন": "🌐 Please turn on internet connection",
     "☁️ গুগল ড্রাইভে ব্যাকআপ সম্পন্ন হয়েছে!": "☁️ Google Drive backup completed!",
     "📥 গুগল ড্রাইভ থেকে সব ডেটা রিস্টোর হয়েছে!": "📥 All data restored from Google Drive!",
-    "ℹ️ গুগল ড্রাইভে এখনো কোনো ব্যাকআপ ফাইল পাওয়া যায়নি।": "ℹ️ No backup file found in Google Drive yet."
+    "ℹ️ গুগল ড্রাইভে এখনো কোনো ব্যাকআপ ফাইল পাওয়া যায়নি।": "ℹ️ No backup file found in Google Drive yet.",
+    "নতুন আপডেট পাওয়া গেছে!": "New Update Available!",
+    "নতুন ভার্সন উপলব্ধ": "New version available",
+    "নতুন ফিচার ও উন্নতি পেতে এখনই আপডেট করুন। আপনার কোনো হিসাব বা ডেটা মুছবে না।": "Update now to get new features and improvements. None of your records or data will be lost.",
+    "ডাউনলোড হচ্ছে...": "Downloading...",
+    "পরে": "Later",
+    "⬇️ আপডেট ডাউনলোড করুন": "⬇️ Download Update",
+    "✅ ইনস্টল / আপডেট করুন": "✅ Install / Update Now",
+    "আপডেট চেক করা হচ্ছে...": "Checking for updates...",
+    "✅ আপনি সর্বশেষ ভার্সন ব্যবহার করছেন!": "✅ You are using the latest version!",
+    "🚀 আপডেট প্রস্তুত! এখন ইনস্টল বাটনে চাপুন।": "🚀 Update ready! Tap Install now." 
   });
   AK_EN_COMPILED_RE = null; AK_TR_CACHE.clear();
   let translating = false;
@@ -16978,7 +17001,30 @@ body.ak-no-rgb .fab-plus-center {
         <div class="pill"><div>মোট পেইড মাস</div><strong style="color:#059669;font-size:14px;">${toBn(st.paidCnt)}টি (${cur} ${toBn(st.paidAmt)})</strong></div>
         <div class="pill"><div>বর্তমান বাকি বিল</div><strong style="color:${st.dueAmt>0?'#e11d48':'#059669'};font-size:14px;">${st.dueAmt>0?`${cur} ${toBn(st.dueAmt)} (${toBn(st.dueCnt)}টি)`:'০ (সব পেইড)'}</strong></div>
       </div>
-      </div><script>window.onload=function(){window.print();};<\/script></body></html>`;
+      </div><script>window.onload=function(){window.print();};<\/script>
+<div id="ak-ota-modal" style="display:none;position:fixed;inset:0;z-index:1350;background:rgba(2,6,23,0.72);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:360px;background:var(--card,#0f172a);color:var(--text,#f8fafc);border:1px solid rgba(16,185,129,0.38);border-radius:22px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.55);text-align:center;">
+    <div style="width:54px;height:54px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,#059669,#0284c7);display:flex;align-items:center;justify-content:center;font-size:26px;">🚀</div>
+    <div style="font-size:1.05rem;font-weight:900;margin-bottom:4px;">নতুন আপডেট পাওয়া গেছে!</div>
+    <div id="ak-ota-ver-lbl" style="font-size:0.75rem;color:#34d399;font-weight:800;margin-bottom:8px;">নতুন ভার্সন উপলব্ধ</div>
+    <div id="ak-ota-notes" style="font-size:0.76rem;color:var(--muted,#94a3b8);line-height:1.45;margin-bottom:14px;">নতুন ফিচার ও উন্নতি পেতে এখনই আপডেট করুন। আপনার কোনো হিসাব বা ডেটা মুছবে না।</div>
+    <div id="ak-ota-prog-wrap" style="display:none;margin-bottom:14px;text-align:left;">
+      <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:800;margin-bottom:5px;">
+        <span id="ak-ota-prog-lbl">ডাউনলোড হচ্ছে...</span>
+        <span id="ak-ota-prog-pct" style="color:#34d399;">0%</span>
+      </div>
+      <div style="width:100%;height:10px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;">
+        <div id="ak-ota-prog-bar" style="width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#38bdf8);transition:width 0.18s ease;"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="ak-ota-later-btn" onclick="window.akOtaClose && window.akOtaClose()" style="flex:0.7;padding:11px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:inherit;font-size:0.8rem;font-weight:700;cursor:pointer;">পরে</button>
+      <button type="button" id="ak-ota-act-btn" onclick="window.akOtaAction && window.akOtaAction()" style="flex:1.5;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.82rem;font-weight:800;cursor:pointer;">⬇️ আপডেট ডাউনলোড করুন</button>
+    </div>
+  </div>
+</div>
+
+</body></html>`;
     const w = window.open('', '_blank');
     if (w) { w.document.open(); w.document.write(receiptHtml); w.document.close(); ispProToast('📄 PDF প্রিন্ট/সেভ ডায়ালগ খোলা হয়েছে!'); }
     else { window.print(); ispProToast('📄 প্রিন্ট/PDF সেভ চালু হয়েছে'); }
@@ -22947,7 +22993,11 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     akStPro_toast('🧹 টেম্পোরারি ক্যাশ পরিষ্কার হয়েছে!');
   }
   function akStPro_checkAppUpdate() {
-    akStPro_toast('✅ আপনি সর্বশেষ ভার্সন (v6.5 Pro) ব্যবহার করছেন!');
+    if (typeof window.akCheckForAppUpdate === 'function') {
+      window.akCheckForAppUpdate(true);
+    } else {
+      akStPro_toast('✅ আপনি সর্বশেষ ভার্সন (v6.6 Pro) ব্যবহার করছেন!');
+    }
   }
   function akStPro_setAppMode(m) { CFG.mode = m; akStPro_saveCfg(); if (typeof window.akSyncGlobalVisuals === 'function') window.akSyncGlobalVisuals({ mode: m }); akStPro_toast(m === 'islamic' ? '🕌 ইসলামিক মোড চালু' : '🌐 সাধারণ মোড চালু'); }
   function akStPro_setLang(l) { CFG.lang = l; akStPro_saveCfg(); if (typeof window.akSwitchGlobalLang === 'function') window.akSwitchGlobalLang(l); else if (typeof window.akSyncGlobalVisuals === 'function') window.akSyncGlobalVisuals({ lang: l }); akStPro_toast(l === 'en' ? '🇬🇧 English selected' : '🇧🇩 বাংলা নির্বাচন করা হয়েছে'); }
@@ -22977,7 +23027,27 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
       localStorage.setItem('ak_set_pro_pass_hash', btoa(pw));
       document.getElementById('st-prof-pass').value = '';
     }
-    akStPro_saveCfg(); akStPro_toast('👤 সম্পূর্ণ প্রোফাইল ও নিরাপত্তা আপডেট হয়েছে!');
+    if (typeof userProfile !== 'undefined' && userProfile) {
+      if (CFG.name) userProfile.name = CFG.name;
+      if (CFG.phone) { userProfile.phone = CFG.phone; userProfile.details = CFG.phone; }
+      if (CFG.email) userProfile.email = CFG.email;
+      userProfile.address = CFG.addr;
+      userProfile.job = CFG.job;
+      userProfile.bio = CFG.bio;
+      if (pw && pw.length >= 4) userProfile.pass = pw;
+      try { localStorage.setItem('user_profile_v8', JSON.stringify(userProfile)); } catch(e) {}
+      if (typeof upsertSavedAccount === 'function') upsertSavedAccount(userProfile);
+      if (typeof saveAccountDataSnapshot === 'function') saveAccountDataSnapshot(userProfile);
+    }
+    const hGreet = document.getElementById('header-greeting');
+    if (hGreet && CFG.name) hGreet.innerText = CFG.name;
+    const hSub = document.getElementById('header-sub-details');
+    if (hSub) hSub.innerText = CFG.addr ? ('📍 ' + CFG.addr) : (CFG.bio || 'বাজার, নেট বিল, ওয়ালেট, পরিবার ও নামাজ');
+    const lName = document.getElementById('login-username-display');
+    if (lName && CFG.name) lName.innerText = CFG.name;
+    akStPro_saveCfg();
+    if (typeof window.akQueueAutoCloudSync === 'function') window.akQueueAutoCloudSync(800);
+    akStPro_toast('👤 সম্পূর্ণ প্রোফাইল ও নিরাপত্তা আপডেট হয়েছে!');
   }
   function akStPro_savePin() {
     const p = document.getElementById('st-pin-inp').value.trim();
@@ -22990,7 +23060,40 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
   function akStPro_uploadAvatar(inp) {
     const f = inp.files && inp.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = e => { CFG.avatar = e.target.result; akStPro_saveCfg(); akStPro_toast('📷 প্রোফাইল ছবি আপডেট হয়েছে'); };
+    r.onload = e => {
+      const rawUrl = e.target.result;
+      const im = new Image();
+      im.onload = () => {
+        let finalAvatar = rawUrl;
+        try {
+          const maxDim = 400;
+          let w = im.naturalWidth || 400, h = im.naturalHeight || 400;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(im, 0, 0, w, h);
+          finalAvatar = cv.toDataURL('image/jpeg', 0.84);
+        } catch(err) {}
+        CFG.avatar = finalAvatar;
+        if (typeof userProfile !== 'undefined' && userProfile) {
+          userProfile.img = finalAvatar;
+          try { localStorage.setItem('user_profile_v8', JSON.stringify(userProfile)); } catch(err) {}
+          if (typeof upsertSavedAccount === 'function') upsertSavedAccount(userProfile);
+          if (typeof saveAccountDataSnapshot === 'function') saveAccountDataSnapshot(userProfile);
+        }
+        const hImg = document.getElementById('header-prof-img'); if (hImg) hImg.src = finalAvatar;
+        const lImg = document.getElementById('login-profile-img'); if (lImg) lImg.src = finalAvatar;
+        akStPro_saveCfg();
+        if (typeof window.akQueueAutoCloudSync === 'function') window.akQueueAutoCloudSync(800);
+        akStPro_toast('📷 প্রোফাইল ছবি আপডেট হয়েছে');
+      };
+      im.onerror = () => { akStPro_toast('⚠️ সঠিক ছবি নির্বাচন করুন'); };
+      im.src = rawUrl;
+      inp.value = '';
+    };
     r.readAsDataURL(f);
   }
   function akStPro_exportSettingsJson() {
@@ -23358,6 +23461,175 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
   document.addEventListener('DOMContentLoaded', gdUpdateUI);
   setTimeout(gdUpdateUI, 600);
+})();
+
+
+/* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
+(function(){
+  const AK_CURRENT_VER = '6.6.0';
+  let otaState = 'idle'; // idle | downloading | ready
+  let otaRemoteInfo = null;
+  let otaDownloadedHtml = '';
+
+  function cmpVer(a, b) {
+    const pa = String(a || '0').replace(/[^0-9.]/g, '').split('.').map(Number);
+    const pb = String(b || '0').replace(/[^0-9.]/g, '').split('.').map(Number);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const da = pa[i] || 0, db = pb[i] || 0;
+      if (da > db) return 1;
+      if (da < db) return -1;
+    }
+    return 0;
+  }
+
+  function otaToast(msg, type) {
+    if (typeof window.akShowToast === 'function') window.akShowToast(msg, type || 'info');
+    else if (typeof window.akStPro_toast === 'function') window.akStPro_toast(msg);
+  }
+
+  function showOtaModal(info) {
+    otaRemoteInfo = info;
+    otaState = 'idle';
+    const modal = document.getElementById('ak-ota-modal');
+    const verLbl = document.getElementById('ak-ota-ver-lbl');
+    const notesEl = document.getElementById('ak-ota-notes');
+    const progWrap = document.getElementById('ak-ota-prog-wrap');
+    const progBar = document.getElementById('ak-ota-prog-bar');
+    const progPct = document.getElementById('ak-ota-prog-pct');
+    const actBtn = document.getElementById('ak-ota-act-btn');
+    const laterBtn = document.getElementById('ak-ota-later-btn');
+    if (!modal) return;
+    if (verLbl) verLbl.textContent = `বর্তমান: v${AK_CURRENT_VER}  →  নতুন: v${info.version}`;
+    if (notesEl && info.notes) notesEl.textContent = info.notes;
+    if (progWrap) progWrap.style.display = 'none';
+    if (progBar) progBar.style.width = '0%';
+    if (progPct) progPct.textContent = '0%';
+    if (actBtn) { actBtn.disabled = false; actBtn.textContent = '⬇️ আপডেট ডাউনলোড করুন'; }
+    if (laterBtn) laterBtn.style.display = 'block';
+    modal.style.display = 'flex';
+  }
+
+  window.akOtaClose = function() {
+    if (otaState === 'downloading') return;
+    const modal = document.getElementById('ak-ota-modal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.akOtaAction = async function() {
+    const actBtn = document.getElementById('ak-ota-act-btn');
+    const laterBtn = document.getElementById('ak-ota-later-btn');
+    const progWrap = document.getElementById('ak-ota-prog-wrap');
+    const progBar = document.getElementById('ak-ota-prog-bar');
+    const progPct = document.getElementById('ak-ota-prog-pct');
+    const progLbl = document.getElementById('ak-ota-prog-lbl');
+
+    if (otaState === 'ready') {
+      if (progLbl) progLbl.textContent = 'ইনস্টল হচ্ছে...';
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) { try { await r.update(); } catch(e) {} }
+        }
+      } catch(e) {}
+      location.reload();
+      return;
+    }
+
+    if (otaState === 'downloading') return;
+    otaState = 'downloading';
+    if (actBtn) { actBtn.disabled = true; actBtn.textContent = '⏳ ডাউনলোড হচ্ছে...'; }
+    if (laterBtn) laterBtn.style.display = 'none';
+    if (progWrap) progWrap.style.display = 'block';
+
+    try {
+      const targetUrl = './index.html?v=' + encodeURIComponent((otaRemoteInfo && otaRemoteInfo.version) || Date.now()) + '&t=' + Date.now();
+      const res = await fetch(targetUrl, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      const contentLen = Number(res.headers.get('content-length') || 0);
+      const chunks = [];
+      let received = 0;
+
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.length;
+          let pct = 0;
+          if (contentLen > 0) {
+            pct = Math.min(99, Math.round((received / contentLen) * 100));
+          } else {
+            // Smooth fallback estimation (~14MB uncompressed / ~4MB gzip)
+            pct = Math.min(96, Math.round(10 + (received / (4500000)) * 86));
+          }
+          if (progBar) progBar.style.width = pct + '%';
+          if (progPct) progPct.textContent = pct + '%';
+        }
+      } else {
+        const buf = await res.arrayBuffer();
+        chunks.push(new Uint8Array(buf));
+        received = buf.byteLength;
+      }
+
+      const blob = new Blob(chunks, { type: 'text/html; charset=utf-8' });
+      otaDownloadedHtml = await blob.text();
+
+      // Store fresh HTML directly into Service Worker Cache so next reload uses the new version immediately
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        const cacheName = keys.find(k => k.startsWith('amar-khata')) || 'amar-khata-pro-v2';
+        const cache = await caches.open(cacheName);
+        const freshResp = new Response(otaDownloadedHtml, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        });
+        await cache.put('./index.html', freshResp.clone());
+        await cache.put('./', freshResp.clone());
+      }
+
+      if (progBar) progBar.style.width = '100%';
+      if (progPct) progPct.textContent = '100%';
+      if (progLbl) progLbl.textContent = 'সম্পন্ন! ইনস্টলের জন্য প্রস্তুত';
+      otaState = 'ready';
+      if (actBtn) {
+        actBtn.disabled = false;
+        actBtn.textContent = '✅ আপডেট ইনস্টল করুন';
+        actBtn.style.background = 'linear-gradient(135deg,#16a34a,#059669)';
+      }
+      otaToast('🚀 আপডেট প্রস্তুত! এখন ইনস্টল বাটনে চাপুন।', 'success');
+    } catch (err) {
+      otaState = 'idle';
+      if (laterBtn) laterBtn.style.display = 'block';
+      if (actBtn) { actBtn.disabled = false; actBtn.textContent = '🔄 আবার চেষ্টা করুন'; }
+      otaToast('❌ ডাউনলোড ব্যর্থ হয়েছে, ইন্টারনেট চেক করুন।', 'error');
+    }
+  };
+
+  window.akCheckForAppUpdate = async function(manual) {
+    if (!navigator.onLine || location.protocol === 'file:') {
+      if (manual) otaToast('🌐 ইন্টারনেট সংযোগ চালু করুন', 'error');
+      return;
+    }
+    if (manual) otaToast('🔄 আপডেট চেক করা হচ্ছে...', 'info');
+    try {
+      let info = null;
+      const vRes = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (vRes.ok) {
+        info = await vRes.json();
+      }
+      if (info && info.version && cmpVer(info.version, AK_CURRENT_VER) > 0) {
+        showOtaModal(info);
+      } else if (manual) {
+        otaToast('✅ আপনি সর্বশেষ ভার্সন ব্যবহার করছেন!', 'success');
+      }
+    } catch (e) {
+      if (manual) otaToast('✅ আপনি সর্বশেষ ভার্সন ব্যবহার করছেন!', 'info');
+    }
+  };
+
+  setTimeout(() => { window.akCheckForAppUpdate(false); }, 3500);
 })();
 
 </script>
