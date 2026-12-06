@@ -4000,6 +4000,7 @@ body.oled-mode.glossy-mode .drawer-panel {
 #ak-pr-pro-root.oled-mode, #pr-pro-modals-wrap.oled-mode,
 #ak-lg-pro-root.oled-mode, #lg-pro-modals-wrap.oled-mode,
 #ak-gm-pro-root.oled-mode, #gm-pro-modals-wrap.oled-mode,
+#ak-soc-pro-root.oled-mode,
 #ak-st-pro-root.oled-mode, #st-pro-modals-wrap.oled-mode {
   --bg: #000000;
   --surface: #000000;
@@ -4802,6 +4803,10 @@ body.ak-no-rgb .fab-plus-center {
             <button class="tab-btn" id="tab-language" onclick="switchTab('language')">
                 <div class="tab-icon-circle">🗣️</div>
                 <span>ভাষা শিক্ষা</span>
+            </button>
+            <button class="tab-btn" id="tab-social" onclick="switchTab('social')">
+                <div class="tab-icon-circle">💬</div>
+                <span>চ্যাট ও প্রোফাইল</span>
             </button>
             <button class="tab-btn" id="tab-prayer" onclick="switchTab('prayer')">
                 <div class="tab-icon-circle">🕌</div>
@@ -7093,6 +7098,181 @@ body.ak-no-rgb .fab-plus-center {
   </div>
 <div id="lg-toast" class="toast"></div>
         </div>
+
+        <div id="sec-social" class="swipeable-section hidden">
+<style id="ak-soc-pro-styles">
+  #ak-soc-pro-root {
+    --bg: #020612; --card: rgba(10, 18, 32, 0.92); --card-2: rgba(15, 23, 42, 0.8);
+    --border: rgba(16, 185, 129, 0.34); --gold: #fbbf24; --text: #f8fafc; --muted: #94a3b8;
+    font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); border-radius: 22px; padding: 10px 12px 92px; contain: layout style;
+  }
+  #ak-soc-pro-root.light-mode {
+    --bg: #f1f5f9; --card: #ffffff; --card-2: #e2e8f0; --border: rgba(15, 23, 42, 0.14);
+    --text: #0f172a; --muted: #475569; background: #f1f5f9; color: #0f172a;
+  }
+  #ak-soc-pro-root.oled-mode {
+    --bg: #000000; --card: #000000; --card-2: #080c10; --border: rgba(16, 185, 129, 0.32);
+    background: #000000 !important; color: #ffffff !important;
+  }
+  #ak-soc-pro-root .soc-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 12px 14px; margin-bottom: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  #ak-soc-pro-root .soc-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+  }
+  #ak-soc-pro-root .soc-tab-btn {
+    padding: 9px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--card);
+    color: var(--muted); font-size: 0.8rem; font-weight: 800; cursor: pointer; transition: 0.2s;
+  }
+  #ak-soc-pro-root .soc-tab-btn.active {
+    background: linear-gradient(135deg, rgba(16,185,129,0.24), rgba(251,191,36,0.16));
+    color: #fde047; border-color: rgba(251,191,36,0.5);
+  }
+  #ak-soc-pro-root .soc-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 13px; margin-bottom: 10px;
+  }
+  #ak-soc-pro-root .soc-online-strip {
+    display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none;
+  }
+  #ak-soc-pro-root .soc-online-strip::-webkit-scrollbar { display: none; }
+  #ak-soc-pro-root .soc-user-chip {
+    flex: 0 0 auto; width: 76px; text-align: center; cursor: pointer;
+  }
+  #ak-soc-pro-root .soc-av-ring {
+    width: 50px; height: 50px; margin: 0 auto 4px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; background: radial-gradient(circle, rgba(16,185,129,0.28), rgba(2,6,23,0.92));
+    border: 2px solid rgba(251,191,36,0.55); box-shadow: 0 0 12px rgba(16,185,129,0.28); position: relative;
+  }
+  #ak-soc-pro-root .soc-av-dot {
+    position: absolute; bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%;
+    background: #10b981; color: #fff; font-size: 9px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    border: 2px solid #000;
+  }
+  #ak-soc-pro-root .soc-av-dot.off { background: #475569; }
+  #ak-soc-pro-root .soc-vbadge {
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(37,99,235,0.28), rgba(251,191,36,0.2));
+    border: 1px solid rgba(56,189,248,0.55); color: #7dd3fc; font-size: 0.62rem; font-weight: 800;
+  }
+  #ak-soc-pro-root .soc-status-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.68rem; font-weight: 800; margin-top: 4px;
+  }
+  #ak-soc-pro-root .soc-status-pill.on { background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.5); color: #34d399; }
+  #ak-soc-pro-root .soc-status-pill.off { background: rgba(148,163,184,0.14); border: 1px solid rgba(148,163,184,0.3); color: var(--muted); }
+  #ak-soc-pro-root .soc-chat-box {
+    height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 2px;
+  }
+  #ak-soc-pro-root .soc-msg {
+    max-width: 82%; padding: 9px 12px; border-radius: 16px; font-size: 0.8rem; line-height: 1.4; position: relative;
+  }
+  #ak-soc-pro-root .soc-msg.me {
+    align-self: flex-end; background: linear-gradient(135deg, rgba(16,185,129,0.34), rgba(251,191,36,0.2));
+    border: 1px solid rgba(251,191,36,0.42); border-bottom-right-radius: 4px;
+  }
+  #ak-soc-pro-root .soc-msg.other {
+    align-self: flex-start; background: var(--card-2); border: 1px solid rgba(16,185,129,0.32); border-bottom-left-radius: 4px;
+  }
+  #ak-soc-pro-root .soc-sticker-row {
+    display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 8px; scrollbar-width: none;
+  }
+  #ak-soc-pro-root .soc-sticker-btn {
+    flex: 0 0 auto; border: 1px solid rgba(16,185,129,0.38); background: rgba(16,185,129,0.12);
+    color: #a7f3d0; border-radius: 999px; padding: 4px 10px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+  }
+  #ak-soc-pro-root .soc-input-bar {
+    display: flex; align-items: center; gap: 8px; background: var(--card-2);
+    border: 1px solid rgba(251,191,36,0.42); border-radius: 999px; padding: 5px 6px 5px 14px;
+  }
+  #ak-soc-pro-root .soc-input-bar input {
+    flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-size: 0.82rem;
+  }
+  #ak-soc-pro-root .soc-send-btn {
+    border: none; border-radius: 999px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff; font-size: 15px; cursor: pointer; font-weight: 900;
+  }
+  #ak-soc-pro-root .soc-prof-hero {
+    text-align: center; padding: 18px 14px; border-radius: 22px; border: 1px solid rgba(251,191,36,0.38);
+    background: radial-gradient(circle at top, rgba(16,185,129,0.22), rgba(0,0,0,0.92));
+    position: relative; overflow: hidden; margin-bottom: 10px;
+  }
+  #ak-soc-pro-root .soc-medallion {
+    width: 82px; height: 82px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 36px; background: radial-gradient(circle, rgba(16,185,129,0.36), #020612);
+    border: 2.5px solid #fbbf24; box-shadow: 0 0 24px rgba(16,185,129,0.45);
+  }
+</style>
+
+<div id="ak-soc-pro-root" class="ak-soc-pro-root">
+  <header class="soc-hdr">
+    <div>
+      <div style="font-size:1rem;font-weight:900;color:#fde047;">💬 নিরাপদ চ্যাট ও প্রোফাইল</div>
+      <div style="font-size:0.66rem;color:#34d399;font-weight:700;">🛡️ ইসলামিক গালি-ফিল্টার সক্রিয় • কোনো ভিডিও/অশ্লীল ছবি নয়</div>
+    </div>
+    <button type="button" onclick="window.akSocPro_reportCurrent()" style="border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.14);color:#fda4af;border-radius:999px;padding:6px 10px;font-size:0.68rem;font-weight:800;cursor:pointer;">🛡️ রিপোর্ট / ব্লক</button>
+  </header>
+
+  <div class="soc-tabs">
+    <button type="button" id="soc-tab-chat" class="soc-tab-btn active" onclick="window.akSocPro_switchView('chat')">💬 চ্যাট ও গ্রুপ</button>
+    <button type="button" id="soc-tab-profile" class="soc-tab-btn" onclick="window.akSocPro_switchView('profile')">👤 ইউজার প্রোফাইল</button>
+  </div>
+
+  <!-- VIEW 1: CLEAN ISLAMIC CHAT & GROUP -->
+  <div id="soc-view-chat">
+    <div class="soc-card" style="padding:10px 12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:0.74rem;font-weight:800;color:#fde047;">🟢 অনলাইন ও সাম্প্রতিক ইউজার</span>
+        <span style="font-size:0.65rem;color:#34d399;font-weight:700;" id="soc-room-lbl">🕌 কমিউনিটি গ্রুপ</span>
+      </div>
+      <div class="soc-online-strip" id="soc-online-strip"></div>
+    </div>
+
+    <div class="soc-card" style="padding:10px 12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+        <button type="button" onclick="window.akSocPro_openRoom('community')" style="border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.16);color:#6ee7b7;border-radius:999px;padding:4px 10px;font-size:0.68rem;font-weight:800;cursor:pointer;">🕌 কমিউনিটি গ্রুপ</button>
+        <span id="soc-chat-partner-status" style="font-size:0.68rem;color:#34d399;font-weight:800;">✓ নিরাপদ চ্যাট চালু</span>
+      </div>
+      <div id="soc-chat-box" class="soc-chat-box"></div>
+      <div class="soc-sticker-row">
+        <button type="button" class="soc-sticker-btn" onclick="window.akSocPro_sendSticker('🌙 আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ')">🌙 সালাম দিন</button>
+        <button type="button" class="soc-sticker-btn" onclick="window.akSocPro_sendSticker('✨ মাশাআল্লাহ! জাযাকাল্লাহু খাইরান')">✨ মাশাআল্লাহ</button>
+        <button type="button" class="soc-sticker-btn" onclick="window.akSocPro_sendSticker('🤲 আলহামদুলিল্লাহ, ভালো আছি')">🤲 আলহামদুলিল্লাহ</button>
+        <button type="button" class="soc-sticker-btn" onclick="window.akSocPro_sendSticker('🕌 সুবহানাল্লাহ')">🕌 সুবহানাল্লাহ</button>
+      </div>
+      <div class="soc-input-bar">
+        <input id="soc-msg-inp" type="text" maxlength="240" placeholder="শালীন মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')window.akSocPro_sendMsg()">
+        <button type="button" class="soc-send-btn" onclick="window.akSocPro_sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: SOCIAL PROFILE & FOLLOW SYSTEM -->
+  <div id="soc-view-profile" style="display:none;">
+    <div class="soc-card" style="padding:10px 12px;">
+      <input id="soc-user-search" type="text" placeholder="🔍 নাম বা ইউজারনেম দিয়ে খুঁজুন..." oninput="window.akSocPro_renderProfiles()" style="width:100%;box-sizing:border-box;background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;color:var(--text);font-size:0.8rem;outline:none;">
+    </div>
+
+    <div id="soc-selected-profile-wrap"></div>
+
+    <div class="soc-card">
+      <div style="font-size:0.82rem;font-weight:800;color:#fde047;margin-bottom:8px;">👥 সকল ইউজার প্রোফাইল</div>
+      <div id="soc-user-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <div class="soc-card">
+      <div style="font-size:0.82rem;font-weight:800;color:#34d399;margin-bottom:6px;">🛡️ আমার পাবলিক প্রোফাইল সেটিংস</div>
+      <div style="font-size:0.68rem;color:var(--muted);margin-bottom:8px;">পর্দা ও শালীনতার জন্য এখানে গ্যালারির ছবির বদলে শালীন ইসলামিক অ্যাভাটার ব্যবহৃত হবে (আসল ছবি শুধু আপনার নিজের ফোনে থাকবে)।</div>
+      <div id="soc-avatar-picker" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+      <input id="soc-my-bio-inp" type="text" maxlength="80" placeholder="আপনার সংক্ষিপ্ত বায়ো লিখুন (যেমন: প্রবাসী ও ব্যবসায়ী)..." style="width:100%;box-sizing:border-box;background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;color:var(--text);font-size:0.8rem;margin-bottom:8px;outline:none;">
+      <button type="button" onclick="window.akSocPro_saveMyProfile()" style="width:100%;border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.8rem;font-weight:800;cursor:pointer;">💾 প্রোফাইল সেভ ও সিঙ্ক করুন</button>
+    </div>
+  </div>
+</div>
+        </div>
+
     </div>
 </div><!-- /#main-dashboard-area -->
 
@@ -7359,7 +7539,7 @@ body.ak-no-rgb .fab-plus-center {
     </section>
     <section class="card set-item" data-kw="ক্যাশ ক্লিয়ার আপডেট ভার্সন cache update version">
       <strong style="font-size:0.92rem;">🔄 ক্যাশ ও অ্যাপ আপডেট</strong>
-      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v8.0.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v8.1.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" onclick="akStPro_clearTempCache()" style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card-2);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;">🧹 ক্যাশ ক্লিয়ার</button>
         <button type="button" onclick="akStPro_checkAppUpdate()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ আপডেট চেক</button>
@@ -8438,6 +8618,7 @@ body.ak-no-rgb .fab-plus-center {
     let currentBannerIndex = 0;
     let bannerSlideTabs = ['bazar', 'joma', 'isp', 'wallet', 'family', 'personal', 'prayer', 'mfs'];
     let isHeroBannerPaused = false;
+        if (typeof window.akSocPro_close === 'function') window.akSocPro_close();
 
     function renderHeroBannerSlide() {
         const totalJoma = jomaList.reduce((sum, x) => sum + x.amount, 0);
@@ -9678,7 +9859,7 @@ body.ak-no-rgb .fab-plus-center {
         const featTopbar = document.getElementById('ak-feature-topbar');
         if (featTopbar) featTopbar.classList.add('hidden');
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'active-mfs', 'active-wallet', 'active-family', 'active-personal', 'active-prayer', 'active-game'));
-        ['sec-bazar', 'sec-joma', 'sec-isp', 'sec-wallet', 'sec-mfs', 'sec-family', 'sec-personal', 'sec-prayer', 'sec-game', 'sec-calculator', 'sec-currency', 'sec-tasbeeh', 'sec-language', 'sec-biz'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        ['sec-bazar', 'sec-joma', 'sec-isp', 'sec-wallet', 'sec-mfs', 'sec-family', 'sec-personal', 'sec-prayer', 'sec-game', 'sec-calculator', 'sec-currency', 'sec-tasbeeh', 'sec-language', 'sec-social', 'sec-biz'].forEach(id => document.getElementById(id).classList.add('hidden'));
         const promoBanner = document.getElementById('custom-promo-banner-box');
         if (promoBanner) promoBanner.classList.remove('hidden');
         isHeroBannerPaused = false;
@@ -9908,9 +10089,10 @@ body.ak-no-rgb .fab-plus-center {
 
         const targetSec = document.getElementById('sec-' + tab);
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'active-mfs', 'active-wallet', 'active-family', 'active-personal', 'active-prayer', 'active-game'));
-        ['sec-bazar', 'sec-joma', 'sec-isp', 'sec-wallet', 'sec-mfs', 'sec-family', 'sec-personal', 'sec-prayer', 'sec-game', 'sec-calculator', 'sec-currency', 'sec-tasbeeh', 'sec-language'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        ['sec-bazar', 'sec-joma', 'sec-isp', 'sec-wallet', 'sec-mfs', 'sec-family', 'sec-personal', 'sec-prayer', 'sec-game', 'sec-calculator', 'sec-currency', 'sec-tasbeeh', 'sec-language', 'sec-social'].forEach(id => document.getElementById(id).classList.add('hidden'));
 
         isHeroBannerPaused = true;
+        if (tab !== 'social' && typeof window.akSocPro_close === 'function') window.akSocPro_close();
 
         if (tab === 'wallet') { document.getElementById('tab-wallet').classList.add('active-wallet'); renderWalletUI(); if (typeof window.akWlPro_renderAll === 'function') window.akWlPro_renderAll(); }
         else if (tab === 'mfs') document.getElementById('tab-mfs').classList.add('active-mfs');
@@ -9922,6 +10104,7 @@ body.ak-no-rgb .fab-plus-center {
         else if (tab === 'currency') { stopAllGameLoops(); initCurrencyConverterUI(); }
         else if (tab === 'tasbeeh') { stopAllGameLoops(); renderTasbeehUI(); }
         else if (tab === 'language') { stopAllGameLoops(); renderLanguageHub(); if (typeof window.akLgPro_renderAll === 'function') window.akLgPro_renderAll(); }
+        else if (tab === 'social') { stopAllGameLoops(); document.getElementById('tab-social')?.classList.add('active'); if (typeof window.akSocPro_open === 'function') window.akSocPro_open(); }
         else if (tab === 'bazar') {
             stopAllGameLoops(); document.getElementById('tab-bazar')?.classList.add('active');
             if (typeof window.akBzPro_switchView === 'function') window.akBzPro_switchView('bazar', document.getElementById('bz-bn-bazar'));
@@ -10714,7 +10897,7 @@ body.ak-no-rgb .fab-plus-center {
                     return;
                 }
 
-                const secIds = ['sec-profile', 'sec-bazar', 'sec-joma', 'sec-isp', 'sec-wallet', 'sec-mfs', 'sec-family', 'sec-personal', 'sec-prayer', 'sec-biz', 'sec-game', 'sec-calculator', 'sec-currency', 'sec-tasbeeh', 'sec-language'];
+                const secIds = ['sec-profile', 'sec-bazar', 'sec-joma', 'sec-isp', 'sec-wallet', 'sec-mfs', 'sec-family', 'sec-personal', 'sec-prayer', 'sec-biz', 'sec-game', 'sec-calculator', 'sec-currency', 'sec-tasbeeh', 'sec-language', 'sec-social'];
                 const anyOpen = secIds.some(id => {
                     const el = document.getElementById(id);
                     return el && !el.classList.contains('hidden');
@@ -22380,7 +22563,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 (function() {
   const PRO_ROOTS = [
     'ak-isp-pro-root', 'ak-pe-pro-root', 'ak-bz-pro-root', 'ak-fm-pro-root',
-    'ak-wl-pro-root', 'ak-pr-pro-root', 'ak-lg-pro-root', 'ak-gm-pro-root', 'ak-st-pro-root'
+    'ak-wl-pro-root', 'ak-pr-pro-root', 'ak-lg-pro-root', 'ak-gm-pro-root', 'ak-soc-pro-root', 'ak-st-pro-root'
   ];
   const PRO_MODALS = [
     'isp-pro-modals-wrap', 'pe-pro-modals-wrap', 'bz-pro-modals-wrap', 'fm-pro-modals-wrap',
@@ -23663,9 +23846,396 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 })();
 
 
+
+/* === ISLAMIC SOCIAL CHAT & PROFILE ENGINE === */
+(function(){
+  const FB_BASE = () => {
+    try {
+      const raw = localStorage.getItem('amar_khata_fb_cfg_v1') || 'https://account-book-4b864-default-rtdb.firebaseio.com';
+      return raw.replace(/\/+$/, '');
+    } catch(e) { return 'https://account-book-4b864-default-rtdb.firebaseio.com'; }
+  };
+  const MY_KEY = 'ak_soc_my_v1';
+  const AVATARS = ['🌙','🕌','📿','📖','💎','🌟','🛡️','🕋'];
+  const BAD_WORDS = [
+    'sex','porn','xxx','nude','naked','fuck','bitch','asshole','dick','pussy','slut','whore','boobs','cock',
+    'মাগি','চুদ','চুদা','খানি','খানকি','বাল','সালা','শালা','হারামি','কুত্তা','বাঞ্চোত','মাদারচোদ','চোদা','ভোদা','নুনু','ধোন','রান্ডি','বেশ্যা',
+    'http://','https://','www.','.com','.net','.xxx','.porn'
+  ];
+
+  let activeView = 'chat';
+  let activeRoom = 'community';
+  let activePartnerId = '';
+  let selectedProfileId = '';
+  let pollTimer = null;
+  let profilesCache = {}; // RAM only (no localStorage bloat)
+  let messagesCache = []; // RAM only (max 30)
+  let strikeCount = 0;
+  let mutedUntil = 0;
+
+  function getMyState() {
+    try { return JSON.parse(localStorage.getItem(MY_KEY) || '{}') || {}; } catch(e) { return {}; }
+  }
+  function saveMyState(st) {
+    try { localStorage.setItem(MY_KEY, JSON.stringify(st)); } catch(e) {}
+  }
+  function myId() {
+    const u = (typeof userProfile !== 'undefined' && userProfile && userProfile.user) ? userProfile.user : 'guest_user';
+    return String(u).toLowerCase().replace(/[^a-z0-9_]/g, '_');
+  }
+  function myDisplayName() {
+    return (typeof userProfile !== 'undefined' && userProfile && userProfile.name) ? userProfile.name : 'আমার খাতা ইউজার';
+  }
+  function isOnline(lastSeen) {
+    return lastSeen && (Date.now() - Number(lastSeen) < 120000);
+  }
+  function fmtLastSeen(lastSeen) {
+    if (!lastSeen) return 'অফলাইন';
+    const diff = Math.max(0, Date.now() - Number(lastSeen));
+    if (diff < 120000) return '✓ অনলাইন';
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `অফলাইন: ${toBn(mins)} মি. আগে`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `অফলাইন: ${toBn(hrs)} ঘ. আগে`;
+    const days = Math.floor(hrs / 24);
+    return `অফলাইন: ${toBn(days)} দিন আগে`;
+  }
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function checkCleanText(txt) {
+    const low = String(txt || '').toLowerCase();
+    for (const w of BAD_WORDS) {
+      if (low.includes(w)) return false;
+    }
+    return true;
+  }
+  function socToast(msg, type) {
+    if (typeof window.akShowToast === 'function') window.akShowToast(msg, type || 'info');
+  }
+
+  async function fbGet(path) {
+    const res = await fetch(`${FB_BASE()}/${path}.json`);
+    if (!res.ok) return null;
+    return res.json();
+  }
+  async function fbPut(path, data) {
+    return fetch(`${FB_BASE()}/${path}.json`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    });
+  }
+  async function fbPost(path, data) {
+    return fetch(`${FB_BASE()}/${path}.json`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    });
+  }
+
+  async function syncMyPresence() {
+    const id = myId();
+    const st = getMyState();
+    const prof = {
+      id,
+      name: myDisplayName(),
+      avatar: st.avatar || '🌙',
+      bio: st.bio || 'আমার খাতা প্রো ইউজার',
+      verified: true,
+      followers: Array.isArray(st.followers) ? st.followers.length : (st.followerCount || 0),
+      following: Array.isArray(st.following) ? st.following.length : 0,
+      lastSeen: Date.now()
+    };
+    profilesCache[id] = prof;
+    if (navigator.onLine) {
+      try { await fbPut(`social_profiles/${id}`, prof); } catch(e) {}
+    }
+  }
+
+  async function loadAllData() {
+    if (!navigator.onLine) return;
+    try {
+      const profs = await fbGet('social_profiles');
+      if (profs && typeof profs === 'object') profilesCache = profs;
+    } catch(e) {}
+    try {
+      const msgs = await fbGet(`social_chats/${activeRoom}?orderBy="$key"&limitToLast=30`);
+      if (msgs && typeof msgs === 'object') {
+        messagesCache = Object.keys(msgs).sort().map(k => msgs[k]).filter(Boolean);
+      } else {
+        messagesCache = [];
+      }
+    } catch(e) {}
+    renderOnlineStrip();
+    renderChatMessages();
+    if (activeView === 'profile') window.akSocPro_renderProfiles();
+  }
+
+  function renderOnlineStrip() {
+    const strip = document.getElementById('soc-online-strip');
+    if (!strip) return;
+    const st = getMyState();
+    const blocked = st.blocked || [];
+    const list = Object.values(profilesCache).filter(u => u && u.id && !blocked.includes(u.id));
+    list.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+    if (!list.length) {
+      strip.innerHTML = '<div style="font-size:0.74rem;color:var(--muted);padding:6px;">এখনো কোনো ইউজার অনলাইনে নেই</div>';
+      return;
+    }
+    strip.innerHTML = list.slice(0, 15).map(u => {
+      const on = isOnline(u.lastSeen);
+      const stTxt = on ? '✓ অনলাইন' : fmtLastSeen(u.lastSeen).replace('অফলাইন: ', '');
+      return `<div class="soc-user-chip" onclick="window.akSocPro_viewUser('${escHtml(u.id)}')">
+        <div class="soc-av-ring">${escHtml(u.avatar || '🌙')}<span class="soc-av-dot ${on?'':'off'}">${on?'✓':'•'}</span></div>
+        <div style="font-size:0.68rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(u.name)}</div>
+        <div style="font-size:0.58rem;font-weight:700;color:${on?'#34d399':'var(--muted)'};">${stTxt}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderChatMessages() {
+    const box = document.getElementById('soc-chat-box');
+    if (!box) return;
+    const st = getMyState();
+    const blocked = st.blocked || [];
+    const me = myId();
+    const visible = messagesCache.filter(m => m && !blocked.includes(m.uid));
+    if (!visible.length) {
+      box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:0.78rem;margin:auto;">🕌 আসসালামু আলাইকুম! শালীনভাবে কথা শুরু করুন।</div>';
+      return;
+    }
+    box.innerHTML = visible.map(m => {
+      const isMe = m.uid === me;
+      const tStr = m.ts ? new Date(m.ts).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) : '';
+      return `<div class="soc-msg ${isMe?'me':'other'}">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;font-size:0.66rem;font-weight:800;color:${isMe?'#fde047':'#34d399'};">
+          <span>${escHtml(m.avatar || '🌙')} ${escHtml(m.name || 'ইউজার')}</span>
+          ${m.verified ? '<span class="soc-vbadge">✓ ভেরিফাইড</span>' : ''}
+        </div>
+        <div>${escHtml(m.text)}</div>
+        <div style="font-size:0.58rem;color:var(--muted);text-align:right;margin-top:2px;">${tStr}</div>
+      </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  window.akSocPro_switchView = function(v) {
+    activeView = v;
+    document.getElementById('soc-view-chat').style.display = v === 'chat' ? 'block' : 'none';
+    document.getElementById('soc-view-profile').style.display = v === 'profile' ? 'block' : 'none';
+    document.getElementById('soc-tab-chat').classList.toggle('active', v === 'chat');
+    document.getElementById('soc-tab-profile').classList.toggle('active', v === 'profile');
+    if (v === 'profile') window.akSocPro_renderProfiles();
+  };
+
+  window.akSocPro_openRoom = function(roomId, partnerName, partnerId) {
+    activeRoom = roomId;
+    activePartnerId = partnerId || '';
+    const lbl = document.getElementById('soc-room-lbl');
+    const stLbl = document.getElementById('soc-chat-partner-status');
+    if (roomId === 'community') {
+      if (lbl) lbl.textContent = '🕌 কমিউনিটি গ্রুপ';
+      if (stLbl) stLbl.textContent = '✓ নিরাপদ চ্যাট চালু';
+    } else {
+      if (lbl) lbl.textContent = '💬 ' + (partnerName || 'প্রাইভেট চ্যাট');
+      const p = profilesCache[partnerId];
+      if (stLbl) stLbl.textContent = p ? fmtLastSeen(p.lastSeen) : '✓ প্রাইভেট চ্যাট';
+    }
+    window.akSocPro_switchView('chat');
+    loadAllData();
+  };
+
+  window.akSocPro_sendMsg = async function(overrideText) {
+    const inp = document.getElementById('soc-msg-inp');
+    const text = (overrideText !== undefined ? overrideText : (inp ? inp.value : '')).trim();
+    if (!text) return;
+    if (Date.now() < mutedUntil) {
+      return socToast('⏳ অশালীন শব্দের কারণে চ্যাট ৫ মিনিটের জন্য মিউট আছে।', 'error');
+    }
+    if (!checkCleanText(text)) {
+      strikeCount++;
+      if (strikeCount >= 3) { mutedUntil = Date.now() + 300000; strikeCount = 0; }
+      return socToast('🛡️ ইসলামিক ও শালীন নীতিমালা: গালি, অশালীন শব্দ বা লিংক পাঠানো নিষেধ!', 'error');
+    }
+    if (!navigator.onLine) return socToast('🌐 মেসেজ পাঠাতে ইন্টারনেট চালু করুন', 'error');
+    if (inp && overrideText === undefined) inp.value = '';
+    const st = getMyState();
+    const msgObj = {
+      uid: myId(),
+      name: myDisplayName(),
+      avatar: st.avatar || '🌙',
+      verified: true,
+      text,
+      ts: Date.now()
+    };
+    messagesCache.push(msgObj);
+    if (messagesCache.length > 30) messagesCache = messagesCache.slice(-30);
+    renderChatMessages();
+    try { await fbPost(`social_chats/${activeRoom}`, msgObj); } catch(e) {}
+  };
+
+  window.akSocPro_sendSticker = function(txt) {
+    window.akSocPro_sendMsg(txt);
+  };
+
+  window.akSocPro_viewUser = function(uid) {
+    selectedProfileId = uid;
+    window.akSocPro_switchView('profile');
+  };
+
+  window.akSocPro_toggleFollow = async function(uid) {
+    if (uid === myId()) return socToast('ℹ️ নিজের প্রোফাইল ফলো করার প্রয়োজন নেই');
+    const st = getMyState();
+    const following = Array.isArray(st.following) ? st.following : [];
+    const idx = following.indexOf(uid);
+    let delta = 0;
+    if (idx >= 0) { following.splice(idx, 1); delta = -1; }
+    else { following.push(uid); delta = 1; }
+    st.following = following;
+    saveMyState(st);
+    if (profilesCache[uid]) {
+      profilesCache[uid].followers = Math.max(0, (profilesCache[uid].followers || 0) + delta);
+      if (navigator.onLine) {
+        try { await fbPut(`social_profiles/${uid}/followers`, profilesCache[uid].followers); } catch(e) {}
+      }
+    }
+    syncMyPresence();
+    window.akSocPro_renderProfiles();
+    socToast(delta > 0 ? '✅ ফলো করা হয়েছে!' : 'ℹ️ আনফলো করা হয়েছে');
+  };
+
+  window.akSocPro_reportCurrent = async function() {
+    const targetId = selectedProfileId || activePartnerId;
+    if (!targetId || targetId === myId()) {
+      return socToast('🛡️ রিপোর্ট/ব্লক করতে আগে কোনো ইউজারের প্রোফাইল সিলেক্ট করুন');
+    }
+    const st = getMyState();
+    const blocked = Array.isArray(st.blocked) ? st.blocked : [];
+    if (!blocked.includes(targetId)) {
+      blocked.push(targetId);
+      st.blocked = blocked;
+      saveMyState(st);
+    }
+    if (navigator.onLine) {
+      try { await fbPost('social_reports', { reporter: myId(), target: targetId, ts: Date.now() }); } catch(e) {}
+    }
+    socToast('🛡️ ইউজারটি ব্লক ও রিপোর্ট করা হয়েছে—তার কোনো মেসেজ আর দেখাবে না।', 'success');
+    selectedProfileId = myId();
+    renderOnlineStrip();
+    renderChatMessages();
+    window.akSocPro_renderProfiles();
+  };
+
+  window.akSocPro_renderProfiles = function() {
+    const wrap = document.getElementById('soc-selected-profile-wrap');
+    const listEl = document.getElementById('soc-user-list');
+    const q = (document.getElementById('soc-user-search')?.value || '').trim().toLowerCase();
+    const st = getMyState();
+    const blocked = st.blocked || [];
+    const following = st.following || [];
+    const me = myId();
+    const showId = (selectedProfileId && !blocked.includes(selectedProfileId) && profilesCache[selectedProfileId]) ? selectedProfileId : me;
+    const u = profilesCache[showId] || { id: me, name: myDisplayName(), avatar: st.avatar || '🌙', bio: st.bio || 'আমার খাতা প্রো ইউজার', verified: true, followers: 0, following: following.length, lastSeen: Date.now() };
+    const on = isOnline(u.lastSeen);
+    const isFollowing = following.includes(u.id);
+    const dmRoom = [me, u.id].sort().join('__');
+
+    if (wrap) {
+      wrap.innerHTML = `<div class="soc-prof-hero">
+        <div class="soc-medallion">${escHtml(u.avatar || '🌙')}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:1.1rem;color:#fff;">${escHtml(u.name)}</strong>
+          ${u.verified ? '<span class="soc-vbadge">✓ ভেরিফাইড</span>' : ''}
+        </div>
+        <div><span class="soc-status-pill ${on?'on':'off'}">${fmtLastSeen(u.lastSeen)}</span></div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:6px;">${escHtml(u.bio || '')}</div>
+        <div style="display:flex;justify-content:center;gap:10px;margin:10px 0;">
+          <span style="padding:4px 12px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);font-size:0.72rem;font-weight:800;">ফলোয়ার ${toBn(u.followers || 0)}</span>
+          <span style="padding:4px 12px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:0.72rem;font-weight:800;">ফলোয়িং ${toBn(u.following || 0)}</span>
+        </div>
+        ${u.id !== me ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <button type="button" onclick="window.akSocPro_toggleFollow('${escHtml(u.id)}')" style="border:none;border-radius:999px;padding:9px;background:${isFollowing?'rgba(16,185,129,0.22)':'linear-gradient(135deg,#10b981,#059669)'};color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;">${isFollowing?'✓ ফলো করা হয়েছে':'➕ ফলো করুন'}</button>
+          <button type="button" onclick="window.akSocPro_openRoom('${escHtml(dmRoom)}','${escHtml(u.name)}','${escHtml(u.id)}')" style="border:1px solid rgba(56,189,248,0.5);border-radius:999px;padding:9px;background:linear-gradient(135deg,#0284c7,#1e3a8a);color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;">💬 মেসেজ দিন</button>
+        </div>` : ''}
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(251,191,36,0.25);">
+          <div style="font-size:0.7rem;color:#fde047;font-weight:800;margin-bottom:6px;">অর্জিত ব্যাজসমূহ</div>
+          <div style="display:flex;justify-content:center;gap:10px;font-size:18px;">
+            <span title="প্রো মেম্বার" style="padding:6px 10px;border-radius:12px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.4);">🌙</span>
+            <span title="নিরাপদ ইউজার" style="padding:6px 10px;border-radius:12px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);">🛡️</span>
+            <span title="নামাজ ও কুরআন" style="padding:6px 10px;border-radius:12px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);">📖</span>
+            <span title="ভেরিফাইড" style="padding:6px 10px;border-radius:12px;background:rgba(168,85,247,0.14);border:1px solid rgba(168,85,247,0.4);">🏅</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    const picker = document.getElementById('soc-avatar-picker');
+    if (picker) {
+      const curAv = st.avatar || '🌙';
+      picker.innerHTML = AVATARS.map(a => `<button type="button" onclick="window.akSocPro_pickAvatar('${a}')" style="width:38px;height:38px;border-radius:50%;border:2px solid ${curAv===a?'#fbbf24':'var(--border)'};background:var(--card-2);font-size:18px;cursor:pointer;">${a}</button>`).join('');
+    }
+    const bioInp = document.getElementById('soc-my-bio-inp');
+    if (bioInp && !bioInp.value && st.bio) bioInp.value = st.bio;
+
+    if (listEl) {
+      const all = Object.values(profilesCache).filter(x => x && x.id && !blocked.includes(x.id) && (!q || (x.name || '').toLowerCase().includes(q) || x.id.includes(q)));
+      all.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+      listEl.innerHTML = all.slice(0, 25).map(x => {
+        const xon = isOnline(x.lastSeen);
+        return `<div onclick="window.akSocPro_viewUser('${escHtml(x.id)}')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:14px;background:var(--card-2);border:1px solid var(--border);cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <div style="font-size:22px;">${escHtml(x.avatar || '🌙')}</div>
+            <div style="min-width:0;">
+              <div style="font-size:0.82rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(x.name)} ${x.verified?'<span class="soc-vbadge">✓</span>':''}</div>
+              <div style="font-size:0.65rem;color:${xon?'#34d399':'var(--muted)'};font-weight:700;">${fmtLastSeen(x.lastSeen)}</div>
+            </div>
+          </div>
+          <span style="font-size:0.7rem;color:#fde047;font-weight:800;">দেখুন ›</span>
+        </div>`;
+      }).join('') || '<div style="font-size:0.75rem;color:var(--muted);">কোনো ইউজার পাওয়া যায়নি</div>';
+    }
+  };
+
+  window.akSocPro_pickAvatar = function(av) {
+    const st = getMyState();
+    st.avatar = av;
+    saveMyState(st);
+    syncMyPresence();
+    window.akSocPro_renderProfiles();
+    socToast('✅ ইসলামিক অ্যাভাটার আপডেট হয়েছে');
+  };
+
+  window.akSocPro_saveMyProfile = function() {
+    const bio = (document.getElementById('soc-my-bio-inp')?.value || '').trim();
+    if (bio && !checkCleanText(bio)) {
+      return socToast('🛡️ বায়োতে অনুগ্রহ করে শালীন শব্দ ব্যবহার করুন', 'error');
+    }
+    const st = getMyState();
+    st.bio = bio || 'আমার খাতা প্রো ইউজার';
+    saveMyState(st);
+    syncMyPresence();
+    window.akSocPro_renderProfiles();
+    socToast('💾 পাবলিক প্রোফাইল সেভ হয়েছে!');
+  };
+
+  window.akSocPro_open = function() {
+    syncMyPresence();
+    loadAllData();
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (!document.hidden) {
+        syncMyPresence();
+        loadAllData();
+      }
+    }, 15000);
+  };
+
+  window.akSocPro_close = function() {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  };
+})();
+
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '8.0.0';
+  const AK_CURRENT_VER = '8.1.0';
   window.AK_CURRENT_VER = AK_CURRENT_VER;
   const _stVerEl = document.getElementById('st-app-ver-lbl');
   if (_stVerEl) _stVerEl.textContent = 'v' + AK_CURRENT_VER + ' Pro';
