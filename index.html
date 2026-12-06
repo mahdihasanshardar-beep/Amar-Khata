@@ -3857,6 +3857,7 @@ button, a, input, select, [onclick], .tab-btn, .bnav-item, .ak-page-card, .rotar
     --border: rgba(15,23,42,0.14); --text: #0f172a; --muted: #475569; background-image: none;
   }
   #ak-st-pro-root.light-mode .st-hdr, #st-pro-modals-wrap.light-mode .st-hdr { background: linear-gradient(135deg, #e0f2fe, #f8fafc) padding-box, linear-gradient(120deg,#38bdf8,#6366f1) border-box; color: #0f172a; }
+#ak-isp-pro-root.oled-mode, #isp-pro-modals-wrap.oled-mode,
 #ak-st-pro-root.oled-mode, #st-pro-modals-wrap.oled-mode {
     --bg: #000000; --surface: #050505; --card: rgba(10, 10, 12, 0.98); --card-2: rgba(20, 20, 24, 0.9);
     background-image: none;
@@ -4022,7 +4023,15 @@ body.oled-mode .ring-box,
 body.oled-mode .stat-pill,
 body.oled-mode .cmd-btn,
 body.oled-mode .month-row,
-body.oled-mode .bot-nav {
+body.oled-mode .bot-nav,
+#ak-isp-pro-root.oled-mode .isp-hdr,
+#ak-isp-pro-root.oled-mode .cust-card,
+#ak-isp-pro-root.oled-mode .search-wrap,
+#isp-pro-modals-wrap.oled-mode .modal-sheet,
+body.oled-mode .pe-hdr,
+body.oled-mode .bz-hdr,
+body.oled-mode .fm-hdr,
+body.oled-mode .wl-hdr {
   background: #000000 !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
 }
@@ -7350,7 +7359,7 @@ body.ak-no-rgb .fab-plus-center {
     </section>
     <section class="card set-item" data-kw="ক্যাশ ক্লিয়ার আপডেট ভার্সন cache update version">
       <strong style="font-size:0.92rem;">🔄 ক্যাশ ও অ্যাপ আপডেট</strong>
-      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v7.7.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v7.8.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" onclick="akStPro_clearTempCache()" style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card-2);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;">🧹 ক্যাশ ক্লিয়ার</button>
         <button type="button" onclick="akStPro_checkAppUpdate()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ আপডেট চেক</button>
@@ -16347,20 +16356,9 @@ body.ak-no-rgb .fab-plus-center {
 
   (function restoreModes() {
     try {
-      const t = localStorage.getItem('ak_isp_theme');
-      if (t === 'light') {
-        ispProModeTargets().add('light-mode');
-        const b = document.getElementById('btn-theme-mode'); if (b) b.textContent = '☀️ লাইট';
-      }
-      if (localStorage.getItem('ak_isp_glossy') === '1') {
-        ispProModeTargets().add('glossy-mode');
-        const gb = document.getElementById('btn-glossy-mode');
-        if (gb) { gb.classList.add('btn-gloss-active'); gb.textContent = '💎 গ্লসি ON'; }
-      }
-      if (localStorage.getItem('ak_isp_rgb') === '0') {
-        ispProModeTargets().add('no-rgb');
-        const b = document.getElementById('btn-rgb-mode'); if (b) b.textContent = '⚪ RGB OFF';
-      }
+      localStorage.removeItem('ak_isp_theme');
+      localStorage.removeItem('ak_isp_glossy');
+      localStorage.removeItem('ak_isp_rgb');
     } catch(e) {}
   })();
 
@@ -23594,7 +23592,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '7.7.0';
+  const AK_CURRENT_VER = '7.8.0';
   window.AK_CURRENT_VER = AK_CURRENT_VER;
   const _stVerEl = document.getElementById('st-app-ver-lbl');
   if (_stVerEl) _stVerEl.textContent = 'v' + AK_CURRENT_VER + ' Pro';
