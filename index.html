@@ -7376,7 +7376,7 @@ body.ak-no-rgb .fab-plus-center {
     </section>
     <section class="card set-item" data-kw="ক্যাশ ক্লিয়ার আপডেট ভার্সন cache update version">
       <strong style="font-size:0.92rem;">🔄 ক্যাশ ও অ্যাপ আপডেট</strong>
-      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong style="color:#34d399;">v6.9 Pro</strong> • অফলাইন ক্যাশ সচল</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong style="color:#34d399;">v7.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" onclick="akStPro_clearTempCache()" style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card-2);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;">🧹 ক্যাশ ক্লিয়ার</button>
         <button type="button" onclick="akStPro_checkAppUpdate()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ আপডেট চেক</button>
@@ -9512,12 +9512,12 @@ body.ak-no-rgb .fab-plus-center {
         resetAppStateForNewAccount();
         userProfile = { name: user, details: fullPhone, phone: fullPhone, email: email, img: setupProcessedImg || defaultAvatar, user, pass, pin: '1234' };
         try {
-            const stRaw = localStorage.getItem('ak_settings_pro_v1');
+            const stRaw = localStorage.getItem('ak_set_pro_v1');
             const stObj = stRaw ? JSON.parse(stRaw) : {};
             stObj.email = email;
             stObj.name = stObj.name || user;
             stObj.phone = stObj.phone || fullPhone;
-            localStorage.setItem('ak_settings_pro_v1', JSON.stringify(stObj));
+            localStorage.setItem('ak_set_pro_v1', JSON.stringify(stObj));
             const stEmailInp = document.getElementById('st-prof-email');
             if (stEmailInp) stEmailInp.value = email;
         } catch(e) {}
@@ -9603,15 +9603,16 @@ body.ak-no-rgb .fab-plus-center {
         if (typeof akSyncWaqtTriggersToSw === 'function') setTimeout(akSyncWaqtTriggersToSw, 800);
         document.getElementById('header-prof-img').src = userProfile.img || defaultAvatar;
         try {
-            const stRaw = localStorage.getItem('ak_settings_pro_v1');
+            const stRaw = localStorage.getItem('ak_set_pro_v1');
             const stObj = stRaw ? JSON.parse(stRaw) : {};
             if (!stObj.name && userProfile.name) stObj.name = userProfile.name;
             if (!stObj.phone && (userProfile.phone || userProfile.details)) stObj.phone = userProfile.phone || userProfile.details;
             if (!stObj.email && userProfile.email) stObj.email = userProfile.email;
             if (!stObj.addr && userProfile.address) stObj.addr = userProfile.address;
             if (!stObj.avatar && userProfile.img && userProfile.img !== defaultAvatar) stObj.avatar = userProfile.img;
-            localStorage.setItem('ak_settings_pro_v1', JSON.stringify(stObj));
-            if (typeof window.akStPro_applyUI === 'function') window.akStPro_applyUI();
+            localStorage.setItem('ak_set_pro_v1', JSON.stringify(stObj));
+            if (typeof window.akStPro_syncFromProfile === 'function') window.akStPro_syncFromProfile(userProfile);
+            else if (typeof window.akStPro_applyUI === 'function') window.akStPro_applyUI();
         } catch(e) {}
         if (typeof renderPersonalDebtList === 'function') renderPersonalDebtList();
         document.getElementById('header-greeting').innerText = userProfile.name || userProfile.user;
@@ -13363,6 +13364,7 @@ body.ak-no-rgb .fab-plus-center {
     if (typeof applyLanguageAndCurrency === 'function') applyLanguageAndCurrency();
     if (typeof renderAll === 'function') renderAll();
     if (typeof akWproRenderAll === 'function') akWproRenderAll();
+    if (typeof window.akStPro_syncFromProfile === 'function' && typeof userProfile !== 'undefined' && userProfile) window.akStPro_syncFromProfile(userProfile);
     if (typeof updateLiveClock === 'function') updateLiveClock();
     if (typeof window.akIspProRefreshLang === 'function') window.akIspProRefreshLang();
     if (typeof window.akRefreshFlipbookLang === 'function') window.akRefreshFlipbookLang();
@@ -23207,6 +23209,23 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
   window.akStPro_setFontSize = akStPro_setFontSize;
   window.akStPro_uploadBgImg = akStPro_uploadBgImg;
   window.akStPro_setCurrency = akStPro_setCurrency;
+  window.akStPro_syncFromProfile = function(prof) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ak_set_pro_v1') || '{}');
+      Object.assign(CFG, saved);
+    } catch(e) {}
+    if (prof && typeof prof === 'object') {
+      if (prof.name) CFG.name = prof.name;
+      if (prof.phone || prof.details) CFG.phone = prof.phone || prof.details;
+      if (prof.email) CFG.email = prof.email;
+      if (prof.address) CFG.addr = prof.address;
+      if (prof.job) CFG.job = prof.job;
+      if (prof.bio) CFG.bio = prof.bio;
+      if (prof.img && typeof defaultAvatar !== 'undefined' && prof.img !== defaultAvatar) CFG.avatar = prof.img;
+    }
+    try { localStorage.setItem('ak_set_pro_v1', JSON.stringify(CFG)); } catch(e) {}
+    akStPro_applyUI();
+  };
   window.akStPro_saveProfile = akStPro_saveProfile;
   window.akStPro_setWpSlider = akStPro_setWpSlider;
   window.akStPro_clearBgImg = akStPro_clearBgImg;
@@ -23567,7 +23586,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '6.9.0';
+  const AK_CURRENT_VER = '7.0.0';
   let otaState = 'idle'; // idle | downloading | ready
   let otaRemoteInfo = null;
   let otaDownloadedHtml = '';
