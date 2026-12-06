@@ -7001,7 +7001,7 @@ body.ak-no-rgb .fab-plus-center {
         <span id="lg-fc-counter" style="font-size:0.72rem;font-weight:800;color:#38bdf8;">১/১</span>
       </div>
       <div class="fc-scene">
-        <div class="lg-fc-card" id="lg-fc-card" onclick="this.classList.toggle('flipped')">
+        <div class="fc-card lg-fc-card" id="lg-fc-card" onclick="this.classList.toggle('flipped')">
           <div class="fc-face">
             <span id="lg-fc-cat" style="font-size:0.65rem;color:#38bdf8;font-weight:800;margin-bottom:6px;">অভিবাদন</span>
             <div id="lg-fc-front-txt" style="font-size:1.35rem;font-weight:800;color:#fde047;line-height:1.45;"></div>
@@ -7331,7 +7331,7 @@ body.ak-no-rgb .fab-plus-center {
       </div>
       <div id="ak-gd-sub-info" style="font-size:0.73rem;color:var(--muted);margin:5px 0 9px;">আপনার জিমেইলের গুগল ড্রাইভে (App Data) সব হিসাব ও সেটিংস সুরক্ষিত রাখুন। অন্য ফোনে লগইন করলে সব ডেটা ফিরে পাবেন।</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <button type="button" onclick="window.akGDriveConnect && window.akGDriveConnect()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">🔗 জিমেইল কানেক্ট করুন</button>
+        <button type="button" id="ak-gd-connect-btn" onclick="window.akGDriveConnect && window.akGDriveConnect()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">🔗 জিমেইল কানেক্ট করুন</button>
         <button type="button" onclick="window.akGDriveBackupNow && window.akGDriveBackupNow(false)" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">☁️ এখনই ব্যাকআপ নিন</button>
       </div>
       <button type="button" onclick="window.akGDriveRestoreNow && window.akGDriveRestoreNow()" style="width:100%;border:1px solid rgba(59,130,246,0.4);border-radius:12px;padding:9px;background:rgba(59,130,246,0.12);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;margin-bottom:8px;">📥 গুগল ড্রাইভ থেকে সব ডেটা রিস্টোর করুন</button>
@@ -7359,7 +7359,7 @@ body.ak-no-rgb .fab-plus-center {
     </section>
     <section class="card set-item" data-kw="ক্যাশ ক্লিয়ার আপডেট ভার্সন cache update version">
       <strong style="font-size:0.92rem;">🔄 ক্যাশ ও অ্যাপ আপডেট</strong>
-      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v7.8.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v7.9.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" onclick="akStPro_clearTempCache()" style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card-2);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;">🧹 ক্যাশ ক্লিয়ার</button>
         <button type="button" onclick="akStPro_checkAppUpdate()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ আপডেট চেক</button>
@@ -23294,24 +23294,35 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     const sub = document.getElementById('ak-gd-sub-info');
     const inp = document.getElementById('ak-gd-client-id-inp');
     const chk = document.getElementById('ak-gd-auto-chk');
+    const cBtn = document.getElementById('ak-gd-connect-btn');
     if (inp && !inp.value) inp.value = gdGetClientId();
+    let connectedEmail = localStorage.getItem(GD_EMAIL_KEY) || '';
+    if (!connectedEmail && typeof userProfile !== 'undefined' && userProfile && userProfile.gdEmail) {
+      connectedEmail = userProfile.gdEmail;
+      try { localStorage.setItem(GD_EMAIL_KEY, connectedEmail); } catch(e) {}
+    }
+    if (connectedEmail && localStorage.getItem(GD_AUTO_KEY) === null) {
+      try { localStorage.setItem(GD_AUTO_KEY, '1'); } catch(e) {}
+    }
     if (chk) chk.checked = localStorage.getItem(GD_AUTO_KEY) === '1';
-    const connectedEmail = localStorage.getItem(GD_EMAIL_KEY) || '';
     const lastSync = localStorage.getItem(GD_LAST_KEY) || '';
     if (badge) {
-      if (gdAccessToken && Date.now() < gdTokenExp) {
+      if (connectedEmail) {
+        badge.textContent = '✅ সংযুক্ত • ' + connectedEmail;
+        badge.style.background = 'rgba(16,185,129,0.18)';
+        badge.style.color = '#10b981';
+      } else if (gdAccessToken && Date.now() < gdTokenExp) {
         badge.textContent = '✅ সংযুক্ত';
         badge.style.background = 'rgba(16,185,129,0.18)';
         badge.style.color = '#10b981';
-      } else if (connectedEmail) {
-        badge.textContent = '🔗 ' + connectedEmail;
-        badge.style.background = 'rgba(59,130,246,0.16)';
-        badge.style.color = '#3b82f6';
       } else {
         badge.textContent = 'সংযুক্ত নয়';
         badge.style.background = 'rgba(148,163,184,0.18)';
         badge.style.color = 'var(--muted)';
       }
+    }
+    if (cBtn) {
+      cBtn.textContent = connectedEmail ? '🔄 জিমেইল পরিবর্তন করুন' : '🔗 জিমেইল কানেক্ট করুন';
     }
     if (sub && lastSync) {
       sub.textContent = `সর্বশেষ গুগল ড্রাইভ ব্যাকআপ: ${lastSync}${connectedEmail ? ' (' + connectedEmail + ')' : ''}`;
@@ -23369,7 +23380,14 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
               });
               if (u.ok) {
                 const info = await u.json();
-                if (info && info.email) localStorage.setItem(GD_EMAIL_KEY, info.email);
+                if (info && info.email) {
+                  localStorage.setItem(GD_EMAIL_KEY, info.email);
+                  if (localStorage.getItem(GD_AUTO_KEY) === null) localStorage.setItem(GD_AUTO_KEY, '1');
+                  if (typeof userProfile !== 'undefined' && userProfile) {
+                    userProfile.gdEmail = info.email;
+                    try { localStorage.setItem('user_profile_pro_v8', JSON.stringify(userProfile)); } catch(e) {}
+                  }
+                }
               }
             } catch(e) {}
             gdUpdateUI();
@@ -23536,7 +23554,13 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
   window.akGDriveAutoSyncIfReady = async function() {
     if (localStorage.getItem(GD_AUTO_KEY) !== '1') return false;
-    if (!gdAccessToken || Date.now() >= gdTokenExp - 30000) return false;
+    if (!gdAccessToken || Date.now() >= gdTokenExp - 30000) {
+      const isWv = (typeof window.Android !== 'undefined' || /wv\)|Android.*Version\//i.test(navigator.userAgent));
+      if (!isWv && (localStorage.getItem(GD_EMAIL_KEY) || '')) {
+        try { await gdEnsureToken(false); } catch(e) {}
+      }
+      if (!gdAccessToken || Date.now() >= gdTokenExp - 30000) return false;
+    }
     return window.akGDriveBackupNow(true);
   };
 
@@ -23569,7 +23593,14 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
       });
       if (u.ok) {
         const info = await u.json();
-        if (info && info.email) localStorage.setItem(GD_EMAIL_KEY, info.email);
+        if (info && info.email) {
+                  localStorage.setItem(GD_EMAIL_KEY, info.email);
+                  if (localStorage.getItem(GD_AUTO_KEY) === null) localStorage.setItem(GD_AUTO_KEY, '1');
+                  if (typeof userProfile !== 'undefined' && userProfile) {
+                    userProfile.gdEmail = info.email;
+                    try { localStorage.setItem('user_profile_pro_v8', JSON.stringify(userProfile)); } catch(e) {}
+                  }
+                }
       }
     } catch(e) {}
     gdUpdateUI();
@@ -23592,7 +23623,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '7.8.0';
+  const AK_CURRENT_VER = '7.9.0';
   window.AK_CURRENT_VER = AK_CURRENT_VER;
   const _stVerEl = document.getElementById('st-app-ver-lbl');
   if (_stVerEl) _stVerEl.textContent = 'v' + AK_CURRENT_VER + ' Pro';
