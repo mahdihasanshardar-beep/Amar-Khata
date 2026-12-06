@@ -7147,14 +7147,14 @@ body.ak-no-rgb .fab-plus-center {
 
   <section class="hero-bento">
     <div style="display:flex;align-items:center;gap:12px;">
-      <div class="avatar-orb" id="st-hero-avatar">👤</div>
+      <div class="avatar-orb" id="st-hero-avatar" onclick="document.getElementById('st-avatar-file-inp')?.click()" title="প্রোফাইল ছবি পরিবর্তন করুন" style="cursor:pointer;">👤</div>
       <div style="flex:1;min-width:0;">
         <div id="st-hero-name" style="font-size:0.98rem;font-weight:800;color:#fde047;">অ্যাকাউন্ট প্রোফাইল</div>
         <div id="st-hero-addr" style="font-size:0.72rem;color:var(--muted);">📍 ঠিকানা সেট করা নেই</div>
         <div id="st-hero-contact" style="font-size:0.66rem;color:#38bdf8;margin-top:2px;"></div>
       </div>
       <div style="display:flex;gap:4px;">
-        <label class="hdr-mini-btn" style="cursor:pointer;">📷 ছবি<input type="file" accept="image/*" style="display:none;" onchange="akStPro_uploadBgImg('avatar', this)"></label>
+        <label class="hdr-mini-btn" style="cursor:pointer;">📷 ছবি<input type="file" id="st-avatar-file-inp" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.bmp" style="display:none;" onchange="akStPro_uploadBgImg('avatar', this)"></label>
         <button type="button" class="hdr-mini-btn" onclick="akStPro_openZoomEditor('avatar')" title="প্রোফাইল ছবি জুম করুন">🔍</button>
       </div>
     </div>
@@ -10438,6 +10438,7 @@ body.ak-no-rgb .fab-plus-center {
         if (document.getElementById('sub-personal-total')) document.getElementById('sub-personal-total').innerText = totalPersonal;
 
         document.getElementById('drw-bazar-bal').innerText = totalJoma - totalBazar;
+        if (typeof window.akRefreshBannerStage === 'function') window.akRefreshBannerStage();
         document.getElementById('drw-bazar-joma').innerText = totalJoma;
         document.getElementById('drw-bazar-cost').innerText = totalBazar;
         document.getElementById('drw-isp-paid').innerText = paidISP;
@@ -14779,6 +14780,7 @@ body.ak-no-rgb .fab-plus-center {
     if (adhanEnabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       try { Notification.requestPermission(); } catch(e) {}
     }
+    if (typeof window.akSyncWaqtTriggersToSw === 'function') window.akSyncWaqtTriggersToSw();
     if (typeof akShowToast === 'function') akShowToast(adhanEnabled ? '🕌 অটো ৫ ওয়াক্ত আযান চালু হয়েছে' : '🔇 অটো আযান বন্ধ করা হয়েছে');
   };
 
@@ -15567,6 +15569,9 @@ body.ak-no-rgb .fab-plus-center {
     if (activeCard) activeCard.onclick = () => { if (!wasDrag && typeof switchTab === 'function') switchTab(activeCard.dataset.tab); };
     document.querySelectorAll('#ak-flipbook-pills .bn-pill').forEach((p, i) => p.classList.toggle('active', i === curIdx));
   }
+  window.akRefreshBannerStage = function() {
+    if (!isFlipping) renderStage();
+  };
 
   function resetAutoTimer() {
     clearTimeout(autoTimer); clearInterval(progInt); elapsed = 0;
@@ -20285,26 +20290,22 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     adhanOn = !!on;
     localStorage.setItem('ak_pr_adhan_v1', adhanOn ? '1' : '0');
     document.getElementById('pr-st-adh').textContent = adhanOn ? '🔔 চালু' : '🔇 বন্ধ';
-    akPrPro_toast(adhanOn ? '🔔 অটো আযান চালু হয়েছে' : '🔇 অটো আযান বন্ধ হয়েছে');
+    if (typeof window.akToggleAutoAdhan === 'function') window.akToggleAutoAdhan(adhanOn);
+    else akPrPro_toast(adhanOn ? '🔔 অটো আযান চালু হয়েছে' : '🔇 অটো আযান বন্ধ হয়েছে');
   }
   function akPrPro_testAdhanAlert() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        const ctx = new AC();
-        [440, 554, 659, 554].forEach((freq, i) => {
-          const osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = 'sine'; osc.frequency.value = freq;
-          g.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.28);
-          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.28 + 0.25);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.28);
-          osc.stop(ctx.currentTime + i * 0.28 + 0.26);
-        });
-      }
-    } catch(e) {}
+    if (window.Android && typeof window.Android.testAdhanAlarm === 'function') {
+      try {
+        window.Android.testAdhanAlarm();
+        akPrPro_toast('🔔 ৫ সেকেন্ড পর ফোনের আসল আযান অ্যালার্ম বাজবে (অ্যাপ বন্ধ করলেও বাজবে)!');
+        return;
+      } catch(e) {}
+    }
+    if (typeof window.akPlayOfflineAdhan === 'function') {
+      window.akPlayOfflineAdhan('নামাজ', true);
+    }
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-    akPrPro_toast('🕌 আযান ও নোটিফিকেশন টেস্ট সম্পন্ন!');
+    akPrPro_toast('🕌 আযান প্রিভিউ চালু হয়েছে!');
   }
 
   function akPrPro_tapTasbeeh() {
@@ -22873,13 +22874,53 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
   function akStPro_uploadBgImg(key, inp) {
     const f = inp.files && inp.files[0]; if (!f) return;
     const r = new FileReader();
+    r.onerror = () => { akStPro_toast('⚠️ ছবি পড়া যায়নি, অন্য ছবি চেষ্টা করুন'); try { inp.value = ''; } catch(e) {} };
     r.onload = e => {
-      RAW_IMGS[key] = e.target.result;
-      CFG[key] = e.target.result;
-      if (!CFG.imgPos) CFG.imgPos = {};
-      CFG.imgPos[key] = { s: 100, x: 0, y: 0 };
-      akStPro_saveCfg();
-      akStPro_openZoomEditor(key);
+      const rawUrl = e.target.result;
+      const im = new Image();
+      im.onload = () => {
+        let compressed = rawUrl;
+        try {
+          const maxDim = (key === 'appBg' || key === 'hdrBg') ? 1000 : 480;
+          let w = im.naturalWidth || maxDim, h = im.naturalHeight || maxDim;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(im, 0, 0, w, h);
+          compressed = cv.toDataURL('image/jpeg', 0.85);
+        } catch(err) {}
+        RAW_IMGS[key] = compressed;
+        CFG[key] = compressed;
+        if (!CFG.imgPos) CFG.imgPos = {};
+        CFG.imgPos[key] = { s: 100, x: 0, y: 0 };
+        if (key === 'avatar') {
+          if (typeof userProfile !== 'undefined' && userProfile) {
+            userProfile.img = compressed;
+            try { localStorage.setItem('user_profile_pro_v8', JSON.stringify(userProfile)); } catch(err) {}
+            try { localStorage.setItem('user_profile_v8', JSON.stringify(userProfile)); } catch(err) {}
+            if (typeof upsertSavedAccount === 'function') upsertSavedAccount(userProfile);
+            if (typeof saveAccountDataSnapshot === 'function') saveAccountDataSnapshot(userProfile);
+          }
+          const hImg = document.getElementById('header-prof-img'); if (hImg) hImg.src = compressed;
+          const lImg = document.getElementById('login-profile-img'); if (lImg) lImg.src = compressed;
+        }
+        akStPro_saveCfg();
+        try { inp.value = ''; } catch(err) {}
+        akStPro_openZoomEditor(key);
+      };
+      im.onerror = () => {
+        RAW_IMGS[key] = rawUrl;
+        CFG[key] = rawUrl;
+        if (!CFG.imgPos) CFG.imgPos = {};
+        CFG.imgPos[key] = { s: 100, x: 0, y: 0 };
+        akStPro_saveCfg();
+        try { inp.value = ''; } catch(err) {}
+        akStPro_openZoomEditor(key);
+      };
+      im.src = rawUrl;
     };
     r.readAsDataURL(f);
   }
@@ -22963,8 +23004,16 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
       try { localStorage.setItem('plus_btn_custom_img_v8', finalUrl); } catch(e) {}
       if (typeof applyPlusButtonImage === 'function') applyPlusButtonImage();
     } else if (activeZoomKey === 'avatar' && finalUrl) {
-      if (typeof userProfile !== 'undefined' && userProfile) { userProfile.img = finalUrl; try { localStorage.setItem('user_profile_v8', JSON.stringify(userProfile)); } catch(e) {} }
+      if (typeof userProfile !== 'undefined' && userProfile) {
+        userProfile.img = finalUrl;
+        try { localStorage.setItem('user_profile_pro_v8', JSON.stringify(userProfile)); } catch(e) {}
+        try { localStorage.setItem('user_profile_v8', JSON.stringify(userProfile)); } catch(e) {}
+        if (typeof upsertSavedAccount === 'function') upsertSavedAccount(userProfile);
+        if (typeof saveAccountDataSnapshot === 'function') saveAccountDataSnapshot(userProfile);
+      }
       const hImg = document.getElementById('header-prof-img'); if (hImg) hImg.src = finalUrl;
+      const lImg = document.getElementById('login-profile-img'); if (lImg) lImg.src = finalUrl;
+      if (typeof window.akQueueAutoCloudSync === 'function') window.akQueueAutoCloudSync(800);
     }
     akStPro_saveCfg();
     akStPro_closeZoomEditor();
@@ -23571,7 +23620,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '7.3.0';
+  const AK_CURRENT_VER = '7.5.0';
   let otaState = 'idle'; // idle | downloading | ready
   let otaRemoteInfo = null;
   let otaDownloadedHtml = '';
