@@ -7098,6 +7098,7 @@ body.ak-no-rgb .fab-plus-center {
   </div>
 <div id="lg-toast" class="toast"></div>
         </div>
+    </div>
 
         <div id="sec-social" class="swipeable-section hidden">
 <style id="ak-soc-pro-styles">
@@ -7272,8 +7273,6 @@ body.ak-no-rgb .fab-plus-center {
   </div>
 </div>
         </div>
-
-    </div>
 </div><!-- /#main-dashboard-area -->
 
     <!-- আপগ্রেডেড আল্ট্রা প্রিমিয়াম সেটিংস হাব -->
@@ -7539,7 +7538,7 @@ body.ak-no-rgb .fab-plus-center {
     </section>
     <section class="card set-item" data-kw="ক্যাশ ক্লিয়ার আপডেট ভার্সন cache update version">
       <strong style="font-size:0.92rem;">🔄 ক্যাশ ও অ্যাপ আপডেট</strong>
-      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v8.1.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v8.2.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" onclick="akStPro_clearTempCache()" style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card-2);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;">🧹 ক্যাশ ক্লিয়ার</button>
         <button type="button" onclick="akStPro_checkAppUpdate()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ আপডেট চেক</button>
@@ -9583,6 +9582,12 @@ body.ak-no-rgb .fab-plus-center {
             document.getElementById('login-username-display').innerText = userProfile.name || userProfile.user;
             document.getElementById('login-details-display').innerText = userProfile.phone ? '📞 ' + userProfile.phone : (userProfile.details || '');
             document.getElementById('login-user').value = userProfile.user;
+            if (!window._akJustLoggedOut && typeof hasNativeAndroidBio === 'function' && hasNativeAndroidBio() && typeof isBioLockEnabled === 'function' && isBioLockEnabled()) {
+                setTimeout(() => {
+                    const ls = document.getElementById('login-screen');
+                    if (ls && !ls.classList.contains('hidden') && typeof loginBiometric === 'function') loginBiometric();
+                }, 180);
+            }
         }
     }
 
@@ -9847,7 +9852,8 @@ body.ak-no-rgb .fab-plus-center {
         calculator: '🧮 স্মার্ট ক্যালকুলেটর Pro',
         currency: '💱 লাইভ মুদ্রা কনভার্টার',
         tasbeeh: '📿 ডিজিটাল তসবিহ Pro',
-        language: '🗣️ ভাষা শিক্ষা (আরবি ও সকল দেশ)'
+        language: '🗣️ ভাষা শিক্ষা (আরবি ও সকল দেশ)',
+        social: '💬 নিরাপদ চ্যাট ও প্রোফাইল'
     };
     let akNavStack = ['home'];
 
@@ -9897,6 +9903,7 @@ body.ak-no-rgb .fab-plus-center {
     function openProfileFromDrawer() { closeDrawer(); switchTab('profile'); }
 
     function logoutApp() {
+        window._akJustLoggedOut = true;
         try { saveAccountDataSnapshot(); } catch(e) {}
         closeDrawer();
         document.getElementById('app-content').classList.add('hidden');
@@ -15764,7 +15771,13 @@ body.ak-no-rgb .fab-plus-center {
     document.querySelectorAll('#ak-flipbook-pills .bn-pill').forEach((p, i) => p.classList.toggle('active', i === curIdx));
   }
   window.akRefreshBannerStage = function() {
-    if (!isFlipping) renderStage();
+    if (isFlipping) return;
+    const actAmt = stage.querySelector('.ak-active .ak-ban-amt');
+    if (actAmt && activeBanners[curIdx]) {
+      try { actAmt.textContent = activeBanners[curIdx].amtFn(); } catch(e) {}
+    } else {
+      renderStage();
+    }
   };
 
   function resetAutoTimer() {
@@ -23239,18 +23252,18 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     akStPro_saveCfg(); akStPro_toast('🧾 রসিদ ও PDF ব্র্যান্ডিং সেভ হয়েছে!');
   }
   async function akStPro_clearTempCache() {
+    akStPro_toast('🧹 ক্যাশ পরিষ্কার হচ্ছে...');
     try {
+      const tasks = [];
       if ('caches' in window) {
-        const ks = await caches.keys();
-        await Promise.all(ks.map(k => caches.delete(k)));
+        tasks.push(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))));
       }
       if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r => r.unregister()));
+        tasks.push(navigator.serviceWorker.getRegistrations().then(regs => Promise.all(regs.map(r => r.unregister()))));
       }
+      await Promise.race([Promise.all(tasks), new Promise(res => setTimeout(res, 250))]);
     } catch(e) {}
-    akStPro_toast('🧹 ক্যাশ পরিষ্কার হয়েছে — রিলোড হচ্ছে...');
-    setTimeout(() => location.reload(), 600);
+    location.replace(location.href.split('#')[0] + '#home');
   }
   function akStPro_checkAppUpdate() {
     if (typeof window.akCheckForAppUpdate === 'function') {
@@ -24235,7 +24248,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '8.1.0';
+  const AK_CURRENT_VER = '8.2.0';
   window.AK_CURRENT_VER = AK_CURRENT_VER;
   const _stVerEl = document.getElementById('st-app-ver-lbl');
   if (_stVerEl) _stVerEl.textContent = 'v' + AK_CURRENT_VER + ' Pro';
