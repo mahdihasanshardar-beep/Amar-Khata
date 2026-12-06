@@ -7359,7 +7359,7 @@ body.ak-no-rgb .fab-plus-center {
     </section>
     <section class="card set-item" data-kw="ক্যাশ ক্লিয়ার আপডেট ভার্সন cache update version">
       <strong style="font-size:0.92rem;">🔄 ক্যাশ ও অ্যাপ আপডেট</strong>
-      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v7.9.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
+      <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 9px;">বর্তমান ভার্সন: <strong id="st-app-ver-lbl" style="color:#34d399;">v8.0.0 Pro</strong> • অফলাইন ক্যাশ সচল</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" onclick="akStPro_clearTempCache()" style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card-2);color:var(--text);font-size:0.76rem;font-weight:800;cursor:pointer;">🧹 ক্যাশ ক্লিয়ার</button>
         <button type="button" onclick="akStPro_checkAppUpdate()" style="border:none;border-radius:12px;padding:10px;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ আপডেট চেক</button>
@@ -9068,23 +9068,58 @@ body.ak-no-rgb .fab-plus-center {
     window.addEventListener('online', updateNetworkSyncUI);
     window.addEventListener('offline', updateNetworkSyncUI);
 
+    function hasNativeAndroidBio() {
+        try {
+            return !!(window.Android && typeof window.Android.authenticateBiometric === 'function' && (!window.Android.canUseBiometric || window.Android.canUseBiometric()));
+        } catch(e) { return false; }
+    }
+    function isBioLockEnabled() {
+        try {
+            const sp = JSON.parse(localStorage.getItem('ak_set_pro_v1') || '{}');
+            if (typeof sp.bioLock === 'boolean') return sp.bioLock;
+        } catch(e) {}
+        return hasNativeAndroidBio();
+    }
     function refreshBioUI() {
-        const isRegistered = Boolean(localStorage.getItem(BIO_CRED_KEY));
+        const nativeAvail = hasNativeAndroidBio();
+        const isRegistered = Boolean(localStorage.getItem(BIO_CRED_KEY)) || (nativeAvail && isBioLockEnabled());
         if (document.getElementById('btnBiometricLogin')) document.getElementById('btnBiometricLogin').classList.toggle('hidden', !isRegistered);
         if (document.getElementById('btnRegBio')) document.getElementById('btnRegBio').classList.toggle('hidden', isRegistered);
         if (document.getElementById('btnRemoveBio')) document.getElementById('btnRemoveBio').classList.toggle('hidden', !isRegistered);
     }
     async function registerBiometric() {
-        if (!window.PublicKeyCredential) return alert('বায়োমেট্রিক সাপোর্ট নেই।');
+        if (hasNativeAndroidBio()) {
+            localStorage.setItem(BIO_CRED_KEY, 'native_android_bio');
+            refreshBioUI();
+            if (typeof akShowToast === 'function') akShowToast('✅ ফোনের ফিঙ্গারপ্রিন্ট / ফেস লক সক্রিয় হয়েছে!', 'success');
+            return;
+        }
+        if (!window.PublicKeyCredential) {
+            if (typeof akShowToast === 'function') akShowToast('⚠️ এই ব্রাউজারে বায়োমেট্রিক সাপোর্ট নেই (APK ব্যবহার করুন)', 'error');
+            return;
+        }
         try {
             const challenge = new Uint8Array(32); window.crypto.getRandomValues(challenge);
             const userId = new Uint8Array(16); window.crypto.getRandomValues(userId);
             const credential = await navigator.credentials.create({ publicKey: { challenge, rp: { name: "Amar Khata" }, user: { id: userId, name: userProfile?.user || 'User', displayName: userProfile?.user || 'User' }, pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 } });
-            if (credential) { localStorage.setItem(BIO_CRED_KEY, btoa(String.fromCharCode(...new Uint8Array(credential.rawId)))); refreshBioUI(); alert('✅ ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে!'); }
+            if (credential) { localStorage.setItem(BIO_CRED_KEY, btoa(String.fromCharCode(...new Uint8Array(credential.rawId)))); refreshBioUI(); if (typeof akShowToast === 'function') akShowToast('✅ ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে!', 'success'); }
         } catch (err) {}
     }
     async function loginBiometric() {
-        const savedRawId = localStorage.getItem(BIO_CRED_KEY); if (!savedRawId) return;
+        if (hasNativeAndroidBio()) {
+            window.akOnNativeBiometricSuccess = function() {
+                document.getElementById('login-screen').classList.add('hidden');
+                initApp();
+                triggerAuthDuaGreeting(false);
+                if (typeof akShowToast === 'function') akShowToast('✅ ফিঙ্গারপ্রিন্ট আনলক সফল!', 'success');
+            };
+            window.akOnNativeBiometricError = function(msg) {
+                if (msg && typeof akShowToast === 'function') akShowToast('ℹ️ ' + msg, 'info');
+            };
+            try { window.Android.authenticateBiometric(); } catch(e) {}
+            return;
+        }
+        const savedRawId = localStorage.getItem(BIO_CRED_KEY); if (!savedRawId || savedRawId === 'native_android_bio') return;
         try {
             const challenge = new Uint8Array(32); window.crypto.getRandomValues(challenge);
             const assertion = await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id: Uint8Array.from(atob(savedRawId), c => c.charCodeAt(0)), type: 'public-key' }], userVerification: "required", timeout: 60000 } });
@@ -23006,6 +23041,13 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
   function akStPro_toggleBiometric(on) {
     CFG.bioLock = !!on;
     akStPro_saveCfg();
+    if (on && typeof registerBiometric === 'function') {
+      registerBiometric();
+    } else if (!on && typeof removeBiometric === 'function') {
+      removeBiometric();
+    } else if (typeof refreshBioUI === 'function') {
+      refreshBioUI();
+    }
     akStPro_toast(on ? '👆 বায়োমেট্রিক লক চালু হয়েছে' : '👆 বায়োমেট্রিক লক বন্ধ');
   }
   function akStPro_saveReceiptBranding() {
@@ -23623,7 +23665,7 @@ const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 
 /* === IN-APP OTA UPDATE ENGINE (AUTO POPUP + % PROGRESS + INSTALL) === */
 (function(){
-  const AK_CURRENT_VER = '7.9.0';
+  const AK_CURRENT_VER = '8.0.0';
   window.AK_CURRENT_VER = AK_CURRENT_VER;
   const _stVerEl = document.getElementById('st-app-ver-lbl');
   if (_stVerEl) _stVerEl.textContent = 'v' + AK_CURRENT_VER + ' Pro';
